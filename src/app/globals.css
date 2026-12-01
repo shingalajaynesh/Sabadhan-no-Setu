@@ -1,26 +1,149 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+  Restrained palette drawn from the poster:
+  one brand colour (deep teal), one action colour (saffron, buttons only),
+  warm neutrals for everything else. Gold is reserved for small details.
+*/
+@theme {
+  --color-teal-950: #0A2E33;
+  --color-teal-900: #0D3B42;
+  --color-teal-800: #0F4C55;
+  --color-teal-700: #2B6670;
+  --color-teal-600: #3F7A83;
+  --color-teal-100: #DDE8E9;
+  --color-teal-50: #EFF4F4;
+  --color-gold-600: #8F6F2E;
+  --color-gold-500: #B08A3E;
+  --color-gold-400: #C9A65E;
+  --color-gold-100: #F3ECDD;
+  --color-saffron-600: #A84F1F;
+  --color-saffron-500: #C2602A;
+  --color-saffron-100: #F6E6DA;
+  --color-cream: #F7F5F0;
+  --color-ink: #1C2B2E;
+  --color-muted: #5E6B6D;
+  --color-line: #E3DED3;
+  --color-sindoor: #B3261E;
+
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), Georgia, serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+  scroll-padding-top: 72px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.005em;
+}
+
+/* Kept as class names used across screens; now flat and quiet. */
+.bg-panel {
+  background-color: var(--color-teal-900);
+}
+.paper {
+  background-color: var(--color-cream);
+}
+.gold-ribbon {
+  background-color: var(--color-gold-100);
+}
+.gold-rule {
+  height: 1px;
+  background-color: var(--color-line);
+}
+
+input,
+select,
+textarea {
+  font-size: 16px; /* prevents iOS zoom */
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold-500);
+  outline-offset: 2px;
+}
+
+/* ---------- Motion: quiet, quick, purposeful ---------- */
+:root {
+  --ease-out: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+.btn-press {
+  transition: transform 140ms var(--ease-out), background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+.btn-press:active {
+  transform: scale(0.98);
+}
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.page-in {
+  animation: page-in 480ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .reveal:not(.is-visible) {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.sheet-up {
+  animation: sheet-up 260ms var(--ease-out) both;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.fade-in {
+  animation: fade-in 200ms ease both;
+}
+
+.bar-grow {
+  transition: width 900ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
 }

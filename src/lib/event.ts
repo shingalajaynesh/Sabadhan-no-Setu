@@ -1,0 +1,21 @@
+// Single source of truth for event facts shown on every screen (taken from the official poster).
+export const EVENT = {
+  id: "sns-2026",
+  passPrefix: "SNS",
+  nameGu: "સંબંધોનો સેતુ",
+  nameEn: "Sambandho no Setu",
+  dateISO: "2026-12-17T19:30:00+05:30",
+  dateGu: "૧૭ ડિસેમ્બર, ૨૦૨૬ · ગુરુવાર",
+  dateEn: "Thursday, 17 December 2026",
+  timeGu: "સાંજે ૭:૩૦ થી ૧૦:૦૦",
+  timeEn: "7:30 PM – 10:00 PM",
+  venueGu: "ઇન્ડોર સ્ટેડિયમ, સુરત",
+  venueEn: "Pandit Dindayal Upadhyay Indoor Stadium, Athwalines, Surat",
+  mapsUrl: "https://maps.google.com/?q=Pandit+Dindayal+Upadhyay+Indoor+Stadium+Athwalines+Surat",
+  speakerGu: "પૂજ્ય ડૉ. જ્ઞાનવત્સલ સ્વામીજી",
+  speakerEn: "Pujya Dr. Gnanvatsal Swamiji",
+  speakerRoleGu: "લાઇફ કોચ અને પ્રેરણાદાયી વક્તા · BAPS સ્વામિનારાયણ સંસ્થા",
+  causeGu: "સંસ્કૃતિધામ માવતર ભવન, ૫૦૦ વૃદ્ધ માવતરોનો આશરો",
+  taglineGu: "વડીલોના સ્નેહ, સત્કાર અને સન્માનનું ધામ - સંસ્કૃતિધામ",
+  maxMembers: Number(process.env.NEXT_PUBLIC_MAX_MEMBERS || 5),
+} as const;

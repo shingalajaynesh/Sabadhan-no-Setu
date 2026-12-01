@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  serverExternalPackages: ["mongoose", "mongodb-memory-server"],
+  // Local dev database files must never be traced into the production bundle.
+  outputFileTracingExcludes: { "*": [".data/**"] },
   turbopack: {
     rules: {
       "*.css": {
