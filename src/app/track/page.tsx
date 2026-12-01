@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { LogoStrip, TopBar } from "@/components/Brand";
+import { Footer, LogoStrip, TopBar } from "@/components/Brand";
 
 export default function TrackPage() {
   const router = useRouter();
@@ -53,6 +53,7 @@ export default function TrackPage() {
           </button>
         </form>
       </main>
+      <Footer />
     </>
   );
 }

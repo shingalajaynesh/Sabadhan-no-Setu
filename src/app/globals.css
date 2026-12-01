@@ -20,7 +20,7 @@
   --color-saffron-600: #A84F1F;
   --color-saffron-500: #C2602A;
   --color-saffron-100: #F6E6DA;
-  --color-cream: #F7F5F0;
+  --color-cream: #F3F6F6; /* 'mist': occasional alternate section only */
   --color-ink: #1C2B2E;
   --color-muted: #5E6B6D;
   --color-line: #E3DED3;
@@ -38,7 +38,7 @@ html {
 }
 
 body {
-  background: var(--color-cream);
+  background: #ffffff;
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: 17px;
@@ -82,29 +82,41 @@ textarea {
 }
 
 .btn-press {
-  transition: transform 140ms var(--ease-out), background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  transition: transform 120ms var(--ease-out), background-color 180ms ease, border-color 180ms ease, color 180ms ease;
 }
 .btn-press:active {
   transform: scale(0.98);
 }
 
 @keyframes page-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 .page-in {
-  animation: page-in 480ms var(--ease-out) both;
+  animation: page-in 220ms ease both;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .reveal {
-    transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
-    transition-delay: var(--reveal-delay, 0ms);
-  }
-  .reveal:not(.is-visible) {
-    opacity: 0;
-    transform: translateY(14px);
-  }
+/* Hero entrance: the one crafted motion moment on the site (<= 1.2s, runs once). */
+@keyframes hero-wipe {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hero-portrait {
+  from { opacity: 0; transform: translateY(18px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+.hero-wipe {
+  animation: hero-wipe 900ms var(--ease-out) 100ms both;
+}
+.hero-rise {
+  animation: hero-rise 420ms var(--ease-out) var(--d, 0ms) both;
+}
+.hero-portrait {
+  animation: hero-portrait 800ms var(--ease-out) 150ms both;
 }
 
 @keyframes sheet-up {
@@ -112,7 +124,7 @@ textarea {
   to { transform: none; opacity: 1; }
 }
 .sheet-up {
-  animation: sheet-up 260ms var(--ease-out) both;
+  animation: sheet-up 220ms var(--ease-out) both;
 }
 
 @keyframes fade-in {
@@ -124,7 +136,12 @@ textarea {
 }
 
 .bar-grow {
-  transition: width 900ms var(--ease-out);
+  transform-origin: left;
+  animation: bar-in 600ms var(--ease-out) both;
+}
+@keyframes bar-in {
+  from { transform: scaleX(0); }
+  to { transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

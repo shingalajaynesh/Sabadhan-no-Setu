@@ -142,7 +142,7 @@ export function RegistrationForm({ zones, link, utm }: { zones: ZoneView[]; link
               +
             </button>
           </div>
-          <p className="mt-1.5 text-sm text-muted">એક જ QR Pass થી બધા સભ્યોને entry મળશે.</p>
+          <p className="mt-1.5 text-sm text-muted">એક QR થી બધા સભ્યોને પ્રવેશ મળશે.</p>
         </div>
       </fieldset>
 
@@ -174,9 +174,9 @@ export function RegistrationForm({ zones, link, utm }: { zones: ZoneView[]; link
           </p>
         )}
         <button type="submit" disabled={busy} className="btn-press w-full rounded-md bg-saffron-500 px-6 py-4 text-lg font-semibold text-white transition hover:bg-saffron-600 disabled:opacity-60">
-          {busy ? "Registration થઈ રહ્યું છે…" : "Free Pass મેળવો"}
+          {busy ? "Pass બની રહ્યો છે…" : "Pass મેળવો"}
         </button>
-        <p className="text-center text-sm text-muted">કોઈ payment નથી. Registration પછી તરત QR Pass મળશે.</p>
+        <p className="text-center text-sm text-muted">કોઈ ચાર્જ નથી. Pass તરત મળશે.</p>
       </div>
     </form>
   );

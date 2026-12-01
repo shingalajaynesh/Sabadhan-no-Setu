@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
+import { LogoStrip } from "@/components/Brand";
 import { LoginCard } from "@/components/LoginCard";
 import { StadiumMap } from "@/components/StadiumMap";
 import type { ZoneView } from "@/lib/zones";
@@ -60,6 +61,7 @@ export default function AdminPage() {
               <p className="truncate text-xs text-muted">Organiser Admin · 17 Dec 2026</p>
             </div>
           </div>
+          <LogoStrip size={26} className="hidden gap-x-6! lg:flex" />
           <div className="flex shrink-0 items-center gap-1 text-sm font-medium">
             <a href="/scanner" className="hidden rounded-md px-3 py-2 text-muted hover:text-teal-900 sm:inline-block">
               Scanner
@@ -97,6 +99,9 @@ export default function AdminPage() {
         {tab === "links" && <Links />}
         {tab === "zones" && <Zones />}
         {tab === "gates" && <Gates />}
+        <div className="mt-12 border-t border-line pt-6">
+          <LogoStrip size={32} />
+        </div>
       </main>
     </div>
   );
@@ -161,7 +166,8 @@ function Dashboard({ go }: { go: (t: Tab, d?: Drill) => void }) {
 
   const t = s.totals;
   const fill = t.capacity ? Math.round((t.people / t.capacity) * 100) : 0;
-  const daysLeft = Math.max(0, Math.ceil((EVENT_START - Date.now()) / 86400000));
+  // "now" = time of the last successful refresh, so render stays pure
+  const daysLeft = Math.max(0, Math.ceil((EVENT_START - (updated?.getTime() ?? EVENT_START)) / 86400000));
   const status =
     fill >= 100
       ? { text: "Housefull", cls: "bg-sindoor/10 text-sindoor" }
@@ -252,7 +258,7 @@ function Dashboard({ go }: { go: (t: Tab, d?: Drill) => void }) {
           </div>
         </div>
         <div className="mt-4 grid gap-6 lg:grid-cols-[1.25fr_1fr]">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid content-start gap-3 sm:grid-cols-2">
             {s.zones.map((z) => {
               const regPct = z.capacity ? (z.people / z.capacity) * 100 : 0;
               const inPct = z.capacity ? (z.inside / z.capacity) * 100 : 0;
@@ -683,7 +689,7 @@ function Links() {
                   <td className="px-3 py-2.5">{n(l.registrations)}</td>
                   <td className="px-3 py-2.5">{n(l.visits)}</td>
                   <td className="px-3 py-2.5">
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${l.status === "CLOSED" ? "bg-sindoor/10 text-sindoor" : full ? "bg-amber-100 text-amber-800" : "bg-teal-50 text-teal-800"}`}>
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${l.status === "CLOSED" ? "bg-sindoor/10 text-sindoor" : full ? "bg-gold-100 text-gold-600" : "bg-teal-50 text-teal-800"}`}>
                       {l.status === "CLOSED" ? "Closed" : full ? "Housefull" : "Active"}
                     </span>
                   </td>
@@ -793,7 +799,7 @@ function Gates() {
   if (!d) return <p>Loading…</p>;
   const badge: Record<string, string> = {
     admitted: "bg-teal-50 text-teal-800",
-    already_admitted: "bg-amber-100 text-amber-800",
+    already_admitted: "bg-gold-100 text-gold-600",
     invalid: "bg-sindoor/10 text-sindoor",
     cancelled: "bg-sindoor/10 text-sindoor",
     not_found: "bg-sindoor/10 text-sindoor",

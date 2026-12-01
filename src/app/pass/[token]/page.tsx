@@ -34,8 +34,8 @@ export default async function PassPage({ params, searchParams }: PageProps<"/pas
         <div className="mx-auto max-w-md">
           {isNew && !cancelled && (
             <div role="status" className="no-print mb-5 border-l-2 border-teal-800 bg-white px-4 py-3">
-              <p className="font-semibold text-ink">Registration સફળ થયું</p>
-              <p className="text-[15px] text-muted">આ Pass હમણાં જ save કરો: download કરો અથવા WhatsApp પર મોકલો.</p>
+              <p className="font-semibold text-ink">તમારો Pass તૈયાર છે</p>
+              <p className="text-[15px] text-muted">નીચેથી Pass download કરી લો.</p>
             </div>
           )}
 
@@ -96,9 +96,9 @@ export default async function PassPage({ params, searchParams }: PageProps<"/pas
               )}
 
               <ul className="mt-5 list-disc space-y-1 pl-5 text-sm text-muted">
-                <li>તમારા Zone ના Gate પર આ QR બતાવો. બધા {reg.members} સભ્યો માટે એક જ વાર scan થશે.</li>
-                <li>કૃપા કરીને સમયસર પહોંચો. Zone ની અંદર બેઠક પહેલા આવો, પહેલા મેળવોના ધોરણે છે.</li>
-                <li>આ Pass free છે અને વેચાણ માટે નથી.</li>
+                <li>તમારા Zone ના Gate પર આ QR બતાવો.</li>
+                <li>Zone માં બેઠક પહેલા આવો તે પહેલા મેળવે.</li>
+                <li>આ Pass વેચાણ માટે નથી.</li>
               </ul>
             </div>
             <footer className="border-t border-line px-4 py-4">

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import jsQR from "jsqr";
+import { LogoStrip } from "@/components/Brand";
 import { LoginCard } from "@/components/LoginCard";
 
 interface PassInfo {
@@ -205,14 +206,18 @@ export default function ScannerPage() {
   if (!authed) return <LoginCard role="scanner" onDone={checkSession} />;
 
   const color =
-    outcome?.kind === "valid" ? "bg-teal-600" : outcome?.kind === "admitted" ? "bg-emerald-600" : outcome?.kind === "already_admitted" ? "bg-amber-500" : outcome ? "bg-sindoor" : "";
+    outcome?.kind === "valid" ? "bg-teal-700" : outcome?.kind === "admitted" ? "bg-[#2F6B3F]" : outcome?.kind === "already_admitted" ? "bg-[#9A6A12]" : outcome ? "bg-sindoor" : "";
 
   return (
-    <div className="flex min-h-dvh flex-col bg-teal-950 text-white">
+    <div className="flex min-h-dvh flex-col bg-teal-950 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-white">
       <header className="flex items-center justify-between gap-2 px-4 py-3">
-        <div>
-          <p className="font-display text-lg font-semibold text-white">સંબંધોનો સેતુ · Gate</p>
-          <p className="text-xs text-teal-100/70">{gate || "Scanner"}</p>
+        <div className="flex min-w-0 items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/yuva-sanskruti-trust.png" alt="" width={34} height={34} className="shrink-0 rounded-full bg-white" />
+          <div className="min-w-0">
+            <p className="truncate font-display text-lg font-semibold text-white">સંબંધોનો સેતુ · Gate</p>
+            <p className="truncate text-xs text-teal-100/70">{gate || "Scanner"}</p>
+          </div>
         </div>
         {stats && (
           <div className="text-right text-xs">
@@ -224,7 +229,7 @@ export default function ScannerPage() {
         )}
       </header>
 
-      <div className="mx-4 grid grid-cols-2 rounded-xl bg-white/10 p-1 text-sm font-semibold">
+      <div className="mx-4 grid grid-cols-2 rounded-md bg-white/10 p-1 text-sm font-semibold">
         {(["scan", "search"] as const).map((t) => (
           <button key={t} onClick={() => { setTab(t); next(); }} className={`rounded-lg py-2.5 ${tab === t ? "bg-white text-teal-900" : "text-white/80"}`}>
             {t === "scan" ? "Scan QR" : "Search"}
@@ -238,25 +243,25 @@ export default function ScannerPage() {
             <video ref={videoRef} playsInline muted className="h-full w-full object-cover" />
             <canvas ref={canvasRef} className="hidden" />
             <div className="pointer-events-none absolute inset-[12%] rounded-lg border-4 border-gold-400/80" />
-            {camErr && <p className="absolute inset-x-4 bottom-4 rounded-xl bg-sindoor p-3 text-center text-sm font-semibold">{camErr}</p>}
+            {camErr && <p className="absolute inset-x-4 bottom-4 rounded-md bg-sindoor p-3 text-center text-sm font-semibold">{camErr}</p>}
             {busy && !outcome && <p className="absolute inset-x-0 bottom-4 text-center text-sm font-semibold">Checking…</p>}
           </div>
         )}
 
         {tab === "search" && (
           <div className="mx-auto max-w-md">
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Pass ID, mobile or name" className="w-full rounded-xl px-4 py-3 text-ink outline-none" autoFocus />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Pass ID, mobile or name" className="w-full rounded-md px-4 py-3 text-ink outline-none" autoFocus />
             <ul className="mt-3 space-y-2">
               {(q.trim().length >= 3 ? results : []).map((r) => (
                 <li key={r.passId}>
-                  <button onClick={() => verify({ passId: r.passId })} className="flex w-full items-center justify-between gap-2 rounded-xl bg-white/10 px-4 py-3 text-left hover:bg-white/15">
+                  <button onClick={() => verify({ passId: r.passId })} className="flex w-full items-center justify-between gap-2 rounded-md bg-white/10 px-4 py-3 text-left hover:bg-white/15">
                     <span className="min-w-0">
                       <span className="block truncate font-semibold">{r.name}</span>
                       <span className="block text-xs text-teal-100/70">
                         {r.passId} · {r.mobile} {r.city && `· ${r.city}`}
                       </span>
                     </span>
-                    <span className={`shrink-0 rounded-lg px-2 py-1 text-xs font-semibold ${r.status !== "active" ? "bg-sindoor" : r.admittedCount >= r.members ? "bg-amber-500 text-teal-950" : "bg-teal-600"}`}>
+                    <span className={`shrink-0 rounded-lg px-2 py-1 text-xs font-semibold ${r.status !== "active" ? "bg-sindoor" : r.admittedCount >= r.members ? "bg-[#9A6A12] text-white" : "bg-teal-600"}`}>
                       {r.status !== "active" ? "Cancelled" : `${r.admittedCount}/${r.members}`}
                     </span>
                   </button>
@@ -269,8 +274,8 @@ export default function ScannerPage() {
 
         {recent.length > 0 && !outcome && (
           <div className="mx-auto mt-5 max-w-md">
-            <p className="text-xs font-semibold uppercase tracking-wider text-teal-100/60">Recent admissions (this device)</p>
-            <ul className="mt-2 divide-y divide-white/10 rounded-xl bg-white/5 text-sm">
+            <p className="text-sm text-teal-100/70">Recent admissions on this phone</p>
+            <ul className="mt-2 divide-y divide-white/10 rounded-md bg-white/5 text-sm">
               {recent.map((r, i) => (
                 <li key={i} className="flex justify-between px-3 py-2">
                   <span className="truncate">{r.name} · {r.passId}</span>
@@ -282,9 +287,13 @@ export default function ScannerPage() {
         )}
       </main>
 
+      <footer className="bg-white px-4 py-3">
+        <LogoStrip size={26} className="gap-x-5!" />
+      </footer>
+
       {outcome && (
-        <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/60 p-3 sm:items-center" role="dialog" aria-modal="true" aria-label="Scan result">
-          <div className="w-full max-w-md overflow-hidden rounded-lg bg-white text-ink shadow-2xl">
+        <div className="fade-in fixed inset-0 z-40 flex items-end justify-center bg-black/60 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:items-center" role="dialog" aria-modal="true" aria-label="Scan result">
+          <div className="sheet-up w-full max-w-md overflow-hidden rounded-lg bg-white text-ink shadow-2xl">
             <div className={`${color} px-5 py-4 text-white`}>
               <p className="font-display text-2xl font-semibold">
                 {outcome.kind === "valid" && "Valid pass"}
@@ -305,28 +314,28 @@ export default function ScannerPage() {
                     </p>
                   </div>
                   {outcome.pass.zone && (
-                    <span className="shrink-0 rounded-xl px-3 py-2 text-center text-sm font-semibold text-white" style={{ background: outcome.pass.zone.color }}>
+                    <span className="shrink-0 rounded-md px-3 py-2 text-center text-sm font-semibold text-white" style={{ background: outcome.pass.zone.color }}>
                       {outcome.pass.zone.name}
                       <span className="block text-[11px] font-semibold opacity-90">{outcome.pass.zone.gate}</span>
                     </span>
                   )}
                 </div>
-                <p className="rounded-xl bg-cream px-3 py-2 text-sm font-semibold">
+                <p className="rounded-md bg-cream px-3 py-2 text-sm font-semibold">
                   Members: {outcome.pass.members} · Entered: {outcome.pass.admittedCount} · Remaining: {outcome.pass.remaining}
                 </p>
                 {outcome.kind === "valid" && (
                   <div className="flex items-center gap-3">
-                    <button aria-label="Admit fewer" onClick={() => setAdmitN((n) => Math.max(1, n - 1))} className="h-14 w-14 rounded-xl border text-2xl font-semibold">−</button>
-                    <button onClick={() => doAdmit(outcome.pass)} disabled={busy} className="h-14 flex-1 rounded-xl bg-emerald-600 text-lg font-semibold text-white disabled:opacity-60">
+                    <button aria-label="Admit fewer" onClick={() => setAdmitN((n) => Math.max(1, n - 1))} className="h-14 w-14 rounded-md border text-2xl font-semibold">−</button>
+                    <button onClick={() => doAdmit(outcome.pass)} disabled={busy} className="h-14 flex-1 rounded-md btn-press bg-[#2F6B3F] text-lg font-semibold text-white disabled:opacity-60">
                       {busy ? "Saving…" : `Admit ${admitN} ${admitN === 1 ? "person" : "people"}`}
                     </button>
-                    <button aria-label="Admit more" onClick={() => setAdmitN((n) => Math.min(outcome.pass.remaining, n + 1))} className="h-14 w-14 rounded-xl border text-2xl font-semibold">+</button>
+                    <button aria-label="Admit more" onClick={() => setAdmitN((n) => Math.min(outcome.pass.remaining, n + 1))} className="h-14 w-14 rounded-md border text-2xl font-semibold">+</button>
                   </div>
                 )}
               </div>
             )}
             <div className="px-5 pb-5">
-              <button onClick={next} className="h-14 w-full rounded-xl bg-teal-800 text-lg font-semibold text-white" autoFocus>
+              <button onClick={next} className="h-14 w-full rounded-md bg-teal-800 text-lg font-semibold text-white" autoFocus>
                 {outcome.kind === "valid" ? "Cancel" : "Scan next"}
               </button>
             </div>

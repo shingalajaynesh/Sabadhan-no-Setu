@@ -15,22 +15,22 @@ function sector(rIn: number, rOut: number, a0: number, a1: number) {
   return `M ${p(rOut, a0)} A ${rOut} ${rOut} 0 ${large} 1 ${p(rOut, a1)} L ${p(rIn, a1)} A ${rIn} ${rIn} 0 ${large} 0 ${p(rIn, a0)} Z`;
 }
 
-const SHAPES: Record<MapArea, { paths: string[]; rects?: { x: number; y: number; w: number; h: number }[]; polys?: string[]; label: { x: number; y: number; rot?: number }[] }> = {
+const SHAPES: Record<MapArea, { paths: string[]; rects?: { x: number; y: number; w: number; h: number }[]; polys?: string[]; label: { x: number; y: number }[] }> = {
   bowl: {
     paths: [
       sector(265, 332, -142, -108), sector(265, 332, -104, -76), sector(265, 332, -72, -38),
       sector(212, 260, -142, -108), sector(212, 260, -104, -76), sector(212, 260, -72, -38),
     ],
-    label: [{ x: CX, y: CY - 298 }, { x: CX, y: CY - 236 }],
+    label: [{ x: CX, y: CY - 299 }],
   },
   flanks: {
     paths: [sector(268, 332, -205, -147), sector(218, 264, -205, -147), sector(268, 332, -33, 25), sector(218, 264, -33, 25)],
-    label: [{ x: 86, y: 378, rot: -90 }, { x: 624, y: 378, rot: 90 }],
+    label: [{ x: 56, y: 330 }, { x: 654, y: 330 }],
   },
   boxes: {
     paths: [],
     polys: ["168,260 248,235 248,416 168,416", "542,260 462,235 462,416 542,416"],
-    label: [{ x: 208, y: 330, rot: -90 }, { x: 502, y: 330, rot: 90 }],
+    label: [{ x: 208, y: 330 }, { x: 502, y: 330 }],
   },
   floor: {
     paths: [],
@@ -38,6 +38,9 @@ const SHAPES: Record<MapArea, { paths: string[]; rects?: { x: number; y: number;
     label: [{ x: CX, y: 360 }],
   },
 };
+
+/** Short upright label drawn on the map (A–D); full names live in the legend. */
+const mapCode = (z: ZoneView) => z.id.replace(/^zone-/, "").toUpperCase().slice(0, 2);
 
 export type ZoneLock = "ok" | "full" | "invite" | "other-link";
 
@@ -50,7 +53,7 @@ export function zoneLock(z: ZoneView, linkZoneId?: string | null): ZoneLock {
 const LOCK_TEXT: Record<ZoneLock, string> = {
   ok: "",
   full: "Housefull",
-  invite: "Invite only",
+  invite: "ફક્ત આમંત્રિત",
   "other-link": "આ Pass માટે નહીં",
 };
 
@@ -158,14 +161,12 @@ export function StadiumMap({
                       textAnchor="middle"
                       dominantBaseline="central"
                       fill={lock === "ok" ? "#fff" : "#7A8486"}
-                      fontSize={z.area === "floor" ? 22 : 16}
+                      fontSize={z.area === "floor" ? 44 : 34}
                       fontWeight={600}
-                      letterSpacing="1"
-                      fontFamily="var(--font-body)"
-                      transform={l.rot ? `rotate(${l.rot} ${l.x} ${l.y})` : undefined}
+                      fontFamily="var(--font-heading)"
                       style={{ pointerEvents: "none" }}
                     >
-                      {z.nameGu || z.name}
+                      {mapCode(z)}
                     </text>
                   ))}
                 </g>

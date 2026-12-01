@@ -147,10 +147,10 @@ export function PassActions({ qr, data }: { qr: string; data: PassData }) {
   return (
     <div className="no-print mt-5 grid grid-cols-2 gap-3">
       <button onClick={download} disabled={busy} className={`${btn} bg-teal-800 text-white hover:bg-teal-900`}>
-        {busy ? "તૈયાર થાય છે…" : "Pass Download કરો"}
+        {busy ? "તૈયાર થાય છે…" : "Download"}
       </button>
       <button onClick={share} className={`${btn} border border-line bg-white text-ink hover:border-muted`}>
-        WhatsApp પર મોકલો
+        WhatsApp
       </button>
       <button onClick={() => window.print()} className={`${btn} col-span-2 text-muted hover:text-ink`}>
         Print કરો
