@@ -2,7 +2,7 @@ import "server-only";
 import { devDataDir } from "./devData";
 import mongoose from "mongoose";
 import { DEFAULT_ZONES } from "../zones";
-import { Zone } from "./models";
+import { Counter, Zone } from "./models";
 
 type Cache = { conn: Promise<typeof mongoose> | null };
 const g = globalThis as unknown as { __snsMongo?: Cache };
@@ -30,6 +30,23 @@ async function seed() {
     await Zone.insertMany(DEFAULT_ZONES.map((z) => ({ ...z, booked: 0 })));
     console.log("[db] Seeded default zones");
   }
+  await migrate();
+}
+
+/**
+ * One-time data migrations, each recorded in `counters` so it runs exactly once per database.
+ * v2-public-zones (plan v2, 2 Dec 2026): all four zones open to the public. Databases created
+ * before v2 still have zones A/B invite-only. Runs once; if an admin closes a zone later, it stays closed.
+ */
+async function migrate() {
+  const done = await Counter.findOneAndUpdate(
+    { _id: "migration:v2-public-zones" },
+    { $setOnInsert: { seq: 1 } },
+    { upsert: true, returnDocument: "before" }
+  );
+  if (done) return; // already applied on this database
+  const r = await Zone.updateMany({ publicOpen: { $ne: true } }, { $set: { publicOpen: true } });
+  console.log(`[db] Migration v2-public-zones: opened ${r.modifiedCount} zone(s) to the public`);
 }
 
 export async function connectDb() {
