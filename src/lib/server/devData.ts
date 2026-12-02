@@ -1,8 +1,10 @@
 import "server-only";
+import os from "node:os";
+import path from "node:path";
 
-// Local-development storage (dev MongoDB files + dev QR keys). Resolved at runtime from an env var so the
-// production build's file tracer never tries to bundle the live database files. Never used in production.
+// Local-development storage (dev MongoDB files + dev QR keys). Never used in production.
+// Kept OUTSIDE the project folder: the dev server watches the project, and the database writes
+// files constantly, which would otherwise trigger endless recompiles/page reloads.
 export function devDataDir(): string {
-  const base = process.env.DEV_DATA_DIR || [process.cwd(), ".data"].join(process.platform === "win32" ? "\\" : "/");
-  return base;
+  return process.env.DEV_DATA_DIR || path.join(os.homedir(), ".sambandho-no-setu-dev");
 }

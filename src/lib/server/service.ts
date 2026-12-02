@@ -51,7 +51,7 @@ export async function resolveLink(code: string, countVisit = false): Promise<Lin
   };
 }
 
-export type RegisterInput = { name: unknown; mobile: unknown; city: unknown; members: unknown; zoneId: unknown; linkCode?: unknown; utm?: unknown };
+export type RegisterInput = { name: unknown; mobile: unknown; city: unknown; zoneId: unknown; linkCode?: unknown; utm?: unknown };
 export type RegisterResult =
   | { ok: true; token: string; passId: string; existing?: boolean }
   | { ok: false; status: number; error: string; field?: string };
@@ -65,32 +65,31 @@ export async function register(input: RegisterInput): Promise<RegisterResult> {
   const name = cleanText(input.name, 80);
   const city = cleanText(input.city, 60);
   const mobile = normalizeMobile(input.mobile);
-  const members = Number(input.members);
+  // Plan v2: one pass = one person = one mobile number.
+  const members = 1;
   const linkCode = cleanText(input.linkCode, 60).toLowerCase();
   let zoneId = cleanText(input.zoneId, 40);
 
-  if (name.length < 2) return { ok: false, status: 400, error: "Please enter your full name.", field: "name" };
-  if (!mobile) return { ok: false, status: 400, error: "Please enter a valid 10-digit mobile number.", field: "mobile" };
-  if (!Number.isInteger(members) || members < 1 || members > EVENT.maxMembers)
-    return { ok: false, status: 400, error: `Members must be between 1 and ${EVENT.maxMembers}.`, field: "members" };
+  if (name.length < 2) return { ok: false, status: 400, error: "તમારું પૂરું નામ લખો.", field: "name" };
+  if (!mobile) return { ok: false, status: 400, error: "10 અંકનો સાચો mobile number લખો.", field: "mobile" };
 
   const existing = await Registration.findOne({ mobile }).lean();
   if (existing) {
-    return { ok: false, status: 409, error: "This mobile number is already registered. Use 'Find my pass' to open it.", field: "mobile" };
+    return { ok: false, status: 409, error: "આ mobile number થી Registration થઈ ગયું છે. મારો Pass માંથી ખોલો.", field: "mobile" };
   }
 
   // Free link: the link decides the zone, not the browser.
   let link: LinkView | null = null;
   if (linkCode) {
     link = await resolveLink(linkCode);
-    if (!link) return { ok: false, status: 404, error: "This invitation link is not valid." };
-    if (link.status === "CLOSED") return { ok: false, status: 410, error: "This invitation link is closed." };
+    if (!link) return { ok: false, status: 404, error: "આ Invitation link ખોટી છે." };
+    if (link.status === "CLOSED") return { ok: false, status: 410, error: "આ Invitation link બંધ છે." };
     zoneId = link.zoneId;
   }
 
   const zone = await Zone.findOne({ id: zoneId }).lean();
-  if (!zone) return { ok: false, status: 400, error: "Please select a zone.", field: "zone" };
-  if (!link && !zone.publicOpen) return { ok: false, status: 403, error: "This zone is by invitation only.", field: "zone" };
+  if (!zone) return { ok: false, status: 400, error: "Map માંથી Zone પસંદ કરો.", field: "zone" };
+  if (!link && !zone.publicOpen) return { ok: false, status: 403, error: "આ Zone હાલ બંધ છે.", field: "zone" };
 
   // 1) Reserve link quota atomically.
   if (link) {
@@ -103,8 +102,7 @@ export async function register(input: RegisterInput): Promise<RegisterResult> {
       { $inc: { usedSeats: members, registrations: 1 } }
     );
     if (!reserved) {
-      const left = Math.max(0, link.maxSeats - link.usedSeats);
-      return { ok: false, status: 409, error: left > 0 ? `Only ${left} seat(s) left on this invitation.` : "This invitation is full (Housefull)." };
+      return { ok: false, status: 409, error: "આ Invitation ની બધી seats ભરાઈ ગઈ છે." };
     }
   }
 
@@ -119,8 +117,7 @@ export async function register(input: RegisterInput): Promise<RegisterResult> {
   );
   if (!zoneReserved) {
     await releaseLink();
-    const left = Math.max(0, zone.capacity - (zone.booked ?? 0));
-    return { ok: false, status: 409, error: left > 0 ? `Only ${left} seat(s) left in ${zone.name}.` : `${zone.name} is Housefull.`, field: "zone" };
+    return { ok: false, status: 409, error: `${zone.nameGu || zone.name} Housefull છે. બીજો Zone પસંદ કરો.`, field: "zone" };
   }
 
   // 3) Create the registration (unique mobile index is the final duplicate guard).
@@ -144,7 +141,7 @@ export async function register(input: RegisterInput): Promise<RegisterResult> {
     await Zone.updateOne({ id: zoneId }, { $inc: { booked: -members } });
     await releaseLink();
     if ((err as { code?: number })?.code === 11000) {
-      return { ok: false, status: 409, error: "This mobile number is already registered. Use 'Find my pass' to open it.", field: "mobile" };
+      return { ok: false, status: 409, error: "આ mobile number થી Registration થઈ ગયું છે. મારો Pass માંથી ખોલો.", field: "mobile" };
     }
     throw err;
   }

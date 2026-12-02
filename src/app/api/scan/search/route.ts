@@ -21,6 +21,6 @@ export async function GET(req: Request) {
   const rows = await Registration.find({ $or: or }).sort({ createdAt: -1 }).limit(15).lean();
   return json({
     ok: true,
-    results: rows.map((r) => ({ passId: r.passId, name: r.name, city: r.city, mobile: maskMobile(r.mobile), members: r.members, admittedCount: r.admittedCount, status: r.status })),
+    results: rows.map((r) => ({ passId: r.passId, name: r.name, city: r.city, mobile: maskMobile(r.mobile), admittedCount: r.admittedCount, status: r.status })),
   });
 }

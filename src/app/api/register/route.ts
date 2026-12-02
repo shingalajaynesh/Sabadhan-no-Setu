@@ -15,7 +15,6 @@ export async function POST(req: Request) {
     name: body.name,
     mobile: body.mobile,
     city: body.city,
-    members: body.members,
     zoneId: body.zoneId,
     linkCode: body.linkCode,
     utm: body.utm,

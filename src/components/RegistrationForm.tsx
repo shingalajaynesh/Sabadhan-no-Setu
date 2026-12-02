@@ -4,8 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { StadiumMap, zoneLock } from "./StadiumMap";
-import { EVENT } from "@/lib/event";
-import { seatsLeft, type ZoneView } from "@/lib/zones";
+import type { ZoneView } from "@/lib/zones";
 
 interface LinkInfo {
   code: string;
@@ -15,7 +14,7 @@ interface LinkInfo {
   seatsLeft: number | null;
 }
 
-type Field = "name" | "mobile" | "city" | "members" | "zone";
+type Field = "name" | "mobile" | "city" | "zone";
 
 function Label({ htmlFor, gu, en, optional }: { htmlFor?: string; gu: string; en: string; optional?: boolean }) {
   return (
@@ -36,13 +35,10 @@ export function RegistrationForm({ zones, link, utm }: { zones: ZoneView[]; link
   const [name, setName] = useState("");
   const [mobile, setMobile] = useState("");
   const [city, setCity] = useState("");
-  const [members, setMembers] = useState(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ msg: string; field?: Field } | null>(null);
 
   const zone = zones.find((z) => z.id === zoneId) || null;
-  const linkCap = link?.seatsLeft ?? Infinity;
-  const maxMembers = Math.max(1, Math.min(EVENT.maxMembers, zone ? seatsLeft(zone) : EVENT.maxMembers, linkCap));
   const linkBlocked = link && link.status !== "ACTIVE";
 
   async function submit(e: React.FormEvent) {
@@ -56,11 +52,11 @@ export function RegistrationForm({ zones, link, utm }: { zones: ZoneView[]; link
       const res = await fetch("/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, mobile, city, members: Math.min(members, maxMembers), zoneId, linkCode: link?.code, utm }),
+        body: JSON.stringify({ name, mobile, city, zoneId, linkCode: link?.code, utm }),
       });
       const data = await res.json();
       if (!data.ok) {
-        setError({ msg: data.error || "Registration failed. Please try again.", field: data.field });
+        setError({ msg: data.error || "Registration થયું નથી. ફરી try કરો.", field: data.field });
         setBusy(false);
         return;
       }
@@ -79,8 +75,7 @@ export function RegistrationForm({ zones, link, utm }: { zones: ZoneView[]; link
     return (
       <div className="rounded-lg border border-line bg-white p-8 text-center">
         <p className="font-display text-2xl font-semibold text-ink">{link!.status === "CLOSED" ? "આ Invitation link બંધ છે" : "આ Invitation ની બધી seats ભરાઈ ગઈ છે"}</p>
-        <p className="mt-2 text-muted">{link!.status === "CLOSED" ? "This invitation link has been closed by the organisers." : "All seats on this invitation have been taken."}</p>
-        <Link href="/register" className="mt-6 inline-block rounded-md bg-teal-800 px-5 py-3 font-semibold text-white hover:bg-teal-900">
+                <Link href="/register" className="mt-6 inline-block rounded-md bg-teal-800 px-5 py-3 font-semibold text-white hover:bg-teal-900">
           General Registration કરો
         </Link>
       </div>
@@ -90,7 +85,7 @@ export function RegistrationForm({ zones, link, utm }: { zones: ZoneView[]; link
   return (
     <form onSubmit={submit} noValidate className="grid gap-6 lg:grid-cols-[1fr_1.1fr] lg:gap-x-8">
       <fieldset className="space-y-6 rounded-lg border border-line bg-white p-6 sm:p-8 lg:col-start-1 lg:row-start-1">
-        <legend className="sr-only">Your details</legend>
+        <legend className="sr-only">તમારી વિગત</legend>
         {link && (
           <div className="border-l-2 border-gold-500 bg-gold-100/60 px-4 py-3 text-[15px]">
             <p className="font-semibold text-ink">Invitation: {link.label}</p>
@@ -121,7 +116,7 @@ export function RegistrationForm({ zones, link, utm }: { zones: ZoneView[]; link
               placeholder="98765 43210"
             />
           </div>
-          <p className="mt-1.5 text-sm text-muted">એક mobile number પર એક જ Registration થશે.</p>
+          <p className="mt-1.5 text-sm text-muted">એક mobile number પર એક જ વ્યક્તિનો Pass બનશે.</p>
         </div>
 
         <div>
@@ -129,21 +124,6 @@ export function RegistrationForm({ zones, link, utm }: { zones: ZoneView[]; link
           <input id="city" autoComplete="address-level2" value={city} onChange={(e) => setCity(e.target.value)} className={`${input} border-line`} placeholder="દા.ત. અડાજણ, સુરત" maxLength={60} />
         </div>
 
-        <div>
-          <Label gu="કુલ વ્યક્તિ" en={`Max ${maxMembers}`} />
-          <div className="mt-2 inline-flex items-stretch overflow-hidden rounded-md border border-line">
-            <button type="button" aria-label="Fewer people" onClick={() => setMembers((m) => Math.max(1, m - 1))} disabled={members <= 1} className="w-12 text-xl text-ink hover:bg-cream disabled:text-line">
-              −
-            </button>
-            <output aria-live="polite" className="flex w-14 items-center justify-center border-x border-line py-2.5 text-xl font-semibold">
-              {Math.min(members, maxMembers)}
-            </output>
-            <button type="button" aria-label="More people" onClick={() => setMembers((m) => Math.min(maxMembers, m + 1))} disabled={members >= maxMembers} className="w-12 text-xl text-ink hover:bg-cream disabled:text-line">
-              +
-            </button>
-          </div>
-          <p className="mt-1.5 text-sm text-muted">એક QR થી બધા સભ્યોને પ્રવેશ મળશે.</p>
-        </div>
       </fieldset>
 
       <div className={`lg:col-start-2 lg:row-span-2 lg:row-start-1 ${error?.field === "zone" ? "rounded-lg ring-2 ring-sindoor" : ""}`}>
@@ -156,14 +136,14 @@ export function RegistrationForm({ zones, link, utm }: { zones: ZoneView[]; link
             <span className="h-3 w-3 rounded-sm" style={{ background: zone.color }} />
             <span>
               <span className="font-medium text-ink">{zone.nameGu || zone.name}</span>
-              {zone.gate && ` · ${zone.gate}`} · {Math.min(members, maxMembers)} વ્યક્તિ
+              {zone.gate && ` · ${zone.gate}`}
             </span>
           </p>
         )}
         {error && (
           <p role="alert" className="rounded-md border border-sindoor/30 bg-sindoor/5 px-4 py-3 text-[15px] text-sindoor">
             {error.msg}
-            {error.field === "mobile" && error.msg.includes("already") && (
+            {error.field === "mobile" && error.msg.includes("થઈ ગયું") && (
               <>
                 {" "}
                 <Link href="/track" className="font-medium underline">

@@ -53,12 +53,15 @@ for (const t of TARGETS) {
     page.on("requestfailed", (r) => !r.url().includes("_next/webpack-hmr") && issues.push(`requestfailed: ${r.url().slice(0, 120)} ${r.failure()?.errorText}`));
     await page.goto(BASE + url, { waitUntil: "networkidle" }).catch((e) => issues.push(`goto: ${e.message}`));
     // scroll through so lazy images load, then return to top and let the hero entrance finish
+    // retry once if the dev server hot-reloads the page mid-check
     await page.evaluate(async () => {
       for (let y = 0; y < document.body.scrollHeight; y += 500) {
         window.scrollTo(0, y);
         await new Promise((r) => setTimeout(r, 60));
       }
       window.scrollTo(0, 0);
+    }).catch(async () => {
+      await page.waitForLoadState("networkidle");
     });
     await page.waitForTimeout(1500);
     const m = await page.evaluate(() => {

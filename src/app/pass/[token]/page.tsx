@@ -24,7 +24,7 @@ export default async function PassPage({ params, searchParams }: PageProps<"/pas
   const qrText = signPass(reg.passId, reg.token);
   const qr = await QRCode.toDataURL(qrText, { errorCorrectionLevel: "M", margin: 1, width: 640, color: { dark: "#0D3B42", light: "#FFFFFF" } });
   const cancelled = reg.status !== "active";
-  const used = reg.admittedCount >= reg.members;
+  const used = reg.admittedCount > 0;
   const zoneName = zone?.nameGu || zone?.name || reg.zoneId;
 
   return (
@@ -49,19 +49,13 @@ export default async function PassPage({ params, searchParams }: PageProps<"/pas
             </header>
 
             <div className="px-6 pb-6 pt-6">
-              <div className="flex items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <p className="text-sm text-muted">Entry Pass</p>
-                  <p className="truncate font-display text-2xl font-semibold text-ink">{reg.name}</p>
-                  <p className="text-sm text-muted">
-                    {maskMobile(reg.mobile)}
-                    {reg.city ? ` · ${reg.city}` : ""}
-                  </p>
-                </div>
-                <div className="shrink-0 text-right">
-                  <p className="font-display text-3xl font-semibold leading-none text-ink">{reg.members}</p>
-                  <p className="text-sm text-muted">વ્યક્તિ</p>
-                </div>
+              <div className="text-center">
+                <p className="text-sm text-muted">Entry Pass · 1 વ્યક્તિ</p>
+                <p className="truncate font-display text-2xl font-semibold text-ink">{reg.name}</p>
+                <p className="text-sm text-muted">
+                  {maskMobile(reg.mobile)}
+                  {reg.city ? ` · ${reg.city}` : ""}
+                </p>
               </div>
 
               <div className="relative mx-auto mt-5 w-full max-w-[260px]">
@@ -91,7 +85,7 @@ export default async function PassPage({ params, searchParams }: PageProps<"/pas
 
               {used && !cancelled && (
                 <p className="mt-4 text-center text-[15px] font-medium text-teal-800">
-                  Entry થઈ ગઈ ({reg.admittedCount}/{reg.members})
+                  Entry થઈ ગઈ છે
                 </p>
               )}
 
@@ -107,7 +101,7 @@ export default async function PassPage({ params, searchParams }: PageProps<"/pas
           </article>
 
           {!cancelled && (
-            <PassActions qr={qr} data={{ name: reg.name, passId: reg.passId, members: reg.members, zone: zoneName, gate: zone?.gate || "", color: zone?.color || "#0F4C55" }} />
+            <PassActions qr={qr} data={{ name: reg.name, passId: reg.passId, zone: zoneName, gate: zone?.gate || "", color: zone?.color || "#0F4C55" }} />
           )}
           <p className="no-print mt-5 text-center text-sm text-muted">
             આ page ખોવાઈ જાય તો{" "}

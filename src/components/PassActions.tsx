@@ -6,7 +6,6 @@ import { EVENT } from "@/lib/event";
 interface PassData {
   name: string;
   passId: string;
-  members: number;
   zone: string;
   gate: string;
   color: string;
@@ -51,22 +50,16 @@ async function renderPassPng(qr: string, d: PassData): Promise<Blob> {
   ctx.font = `400 30px ${body}`;
   ctx.fillText(`${EVENT.timeGu} · ${EVENT.venueGu}`, W / 2, 470);
 
-  // Name + members
-  ctx.textAlign = "left";
+  // Name (centred; one pass = one person)
+  ctx.textAlign = "center";
   ctx.fillStyle = MUTED;
   ctx.font = `400 28px ${body}`;
-  ctx.fillText("Entry Pass", 80, 600);
+  ctx.fillText("Entry Pass · 1 વ્યક્તિ", W / 2, 600);
   ctx.fillStyle = INK;
   ctx.font = `600 60px ${heading}`;
   let name = d.name;
-  while (ctx.measureText(name).width > 760 && name.length > 3) name = name.slice(0, -2) + "…";
-  ctx.fillText(name, 80, 670);
-  ctx.textAlign = "right";
-  ctx.font = `600 76px ${heading}`;
-  ctx.fillText(String(d.members), W - 80, 665);
-  ctx.fillStyle = MUTED;
-  ctx.font = `400 28px ${body}`;
-  ctx.fillText("વ્યક્તિ", W - 80, 705);
+  while (ctx.measureText(name).width > 900 && name.length > 3) name = name.slice(0, -2) + "…";
+  ctx.fillText(name, W / 2, 672);
 
   // QR
   ctx.drawImage(qrImg, (W - 520) / 2, 740, 520, 520);
@@ -129,7 +122,7 @@ export function PassActions({ qr, data }: { qr: string; data: PassData }) {
   }
 
   async function share() {
-    const text = `${EVENT.nameGu} – ${EVENT.dateEn}, ${EVENT.timeEn}\n${EVENT.venueEn}\nMy pass ${data.passId} (${data.members} ${data.members === 1 ? "person" : "people"}, ${data.zone}): ${location.href.split("?")[0]}`;
+    const text = `${EVENT.nameGu} – ${EVENT.dateEn}, ${EVENT.timeEn}\n${EVENT.venueEn}\nMy pass ${data.passId} (${data.zone}): ${location.href.split("?")[0]}`;
     try {
       const blob = await renderPassPng(qr, data);
       const file = new File([blob], fileName, { type: "image/png" });

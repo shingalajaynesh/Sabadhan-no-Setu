@@ -6,11 +6,11 @@ Built on the Ek Duje Ke Liye patterns: the same Indoor Stadium map, free-seat li
 | URL | Who | What |
 |---|---|---|
 | `/` | Public | Landing page in the poster's design |
-| `/register` | Public | Free registration (public zones only) |
+| `/register` | Public | Free registration: one person per mobile number, any of the 4 zones |
 | `/r/<code>` | Invited guests | Free link: zone fixed by the link, seat quota tracked |
 | `/pass/<token>` | Registrant | QR pass: download PNG, WhatsApp share, print |
-| `/track` | Public | Find my pass (mobile + first name) |
-| `/scanner` | Gate volunteers | Camera QR scan, partial admit, manual search |
+| `/track` | Public | Find my pass (mobile number + name) |
+| `/scanner` | Gate volunteers | Camera QR scan, one-tap Allow entry, manual search |
 | `/admin` | Organisers | Dashboard, registrations, free links, zones, gate log, CSV |
 
 ## Run locally
@@ -34,20 +34,20 @@ $env:ADMIN_PASSWORD="..."; $env:SCANNER_PIN="..."; node scripts/e2e-test.mjs
 
 1. Create a MongoDB Atlas database and copy the connection string.
 2. Run `npm run keys` once, which prints `QR_PRIVATE_KEY`, `QR_PUBLIC_KEY` and `SESSION_SECRET`.
-3. Set these env vars on the host: `MONGODB_URI`, `ADMIN_PASSWORD` (strong), `SCANNER_PIN`, `SESSION_SECRET`, `QR_PRIVATE_KEY`, `QR_PUBLIC_KEY`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_MAX_MEMBERS` (default 5).
+3. Set these env vars on the host: `MONGODB_URI`, `ADMIN_PASSWORD` (strong), `SCANNER_PIN`, `SESSION_SECRET`, `QR_PRIVATE_KEY`, `QR_PUBLIC_KEY`, `NEXT_PUBLIC_SITE_URL`.
 4. The site **must be on HTTPS**, because phones only allow camera access to the scanner over HTTPS.
 
 The app refuses to start in production if the database, session secret or QR keys are missing. **Never change the QR keys after passes are issued**: every existing QR would stop scanning.
 
 ## Before going live
 
-- Admin → **Zones**: set the real names, Gujarati names, capacity (people), gate, and which zones are public. The defaults are placeholders.
+- Admin → **Zones**: set the real names, Gujarati names, capacity and gate. All 4 zones are public by default. The names are placeholders.
 - Admin → **Free links**: one link per sponsor, VIP group, community or volunteer team. Set a seat quota and share the link on WhatsApp.
 
 ## Event day (gate)
 
 - Each volunteer opens `/scanner` on their phone, enters their gate name + PIN and allows the camera.
-- Scan → green **VALID** → tap **Admit N** (you can admit part of a group, e.g. 2 of 4, and the rest later).
+- Scan → **Valid pass** → tap **Allow entry**. Each pass is for one person.
 - Amber **ALREADY ENTERED** = the QR was already used. Red = fake, tampered, cancelled or unknown pass.
 - No QR? Use **Search** (pass ID, mobile digits or name).
 - Admin → **Gate log** shows live admissions per gate.

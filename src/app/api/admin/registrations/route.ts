@@ -46,7 +46,6 @@ export async function GET(req: Request) {
       name: r.name,
       mobile: r.mobile,
       city: r.city,
-      members: r.members,
       zoneId: r.zoneId,
       source: r.source,
       status: r.status,

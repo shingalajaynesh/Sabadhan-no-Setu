@@ -19,6 +19,7 @@ export default async function Home() {
         <div className="border-b border-line bg-white">
           <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6">
             <LogoStrip size={40} />
+            <p className="mt-3 text-center text-sm text-muted">{EVENT.organisedByGu}</p>
           </div>
         </div>
 
@@ -91,7 +92,7 @@ export default async function Home() {
                     <Link href="/register" className="font-semibold text-teal-800 underline-offset-4 hover:underline">
                       Registration
                     </Link>{" "}
-                    કરો. એક Pass પર {EVENT.maxMembers} વ્યક્તિ સુધી આવી શકે છે.
+                    કરો. દરેક વ્યક્તિ પોતાના mobile number થી અલગ Pass બનાવે.
                   </span>
                 </li>
                 <li className="flex gap-4">

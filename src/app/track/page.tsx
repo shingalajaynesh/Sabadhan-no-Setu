@@ -33,15 +33,15 @@ export default function TrackPage() {
         <form onSubmit={go} className="mx-auto max-w-md space-y-5 rounded-lg border border-line bg-white p-6 sm:p-8">
           <div>
             <h1 className="font-display text-3xl font-semibold text-teal-900">તમારો Pass શોધો</h1>
-            <p className="mt-1 text-[15px] text-muted">Registration વખતે આપેલો mobile number અને first name લખો.</p>
+            <p className="mt-1 text-[15px] text-muted">Registration વખતે આપેલો mobile number અને નામ લખો.</p>
           </div>
           <label className="block font-medium text-ink">
             Mobile number
-            <input inputMode="numeric" value={mobile} onChange={(e) => setMobile(e.target.value.replace(/\D/g, "").slice(0, 10))} className={input} placeholder="98765 43210" required />
+            <input inputMode="numeric" autoComplete="tel-national" value={mobile} onChange={(e) => setMobile(e.target.value.replace(/\D/g, "").slice(0, 10))} className={input} placeholder="98765 43210" required />
           </label>
           <label className="block font-medium text-ink">
-            First name
-            <input value={name} onChange={(e) => setName(e.target.value)} className={input} placeholder="Registration મુજબ" required />
+            નામ
+            <input autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={input} placeholder="દા.ત. રમેશ પટેલ" required />
           </label>
           {err && (
             <p role="alert" className="text-[15px] text-sindoor">

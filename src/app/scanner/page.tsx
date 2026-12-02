@@ -10,15 +10,15 @@ interface PassInfo {
   name: string;
   city: string;
   mobile: string;
-  members: number;
   admittedCount: number;
   remaining: number;
+  firstAdmittedAt?: string | null;
   status: string;
   zone: { name: string; gate: string; color: string } | null;
 }
 type Outcome =
   | { kind: "valid"; pass: PassInfo }
-  | { kind: "admitted"; pass: PassInfo; count: number }
+  | { kind: "admitted"; pass: PassInfo }
   | { kind: "already_admitted"; pass: PassInfo }
   | { kind: "cancelled"; pass?: PassInfo }
   | { kind: "error"; message: string };
@@ -53,13 +53,12 @@ export default function ScannerPage() {
   const [gate, setGate] = useState("");
   const [tab, setTab] = useState<"scan" | "search">("scan");
   const [outcome, setOutcome] = useState<Outcome | null>(null);
-  const [admitN, setAdmitN] = useState(1);
   const [busy, setBusy] = useState(false);
   const [camErr, setCamErr] = useState("");
   const [stats, setStats] = useState<{ passes: number; people: number; inside: number } | null>(null);
   const [q, setQ] = useState("");
-  const [results, setResults] = useState<Array<{ passId: string; name: string; city: string; mobile: string; members: number; admittedCount: number; status: string }>>([]);
-  const [recent, setRecent] = useState<Array<{ passId: string; name: string; count: number; at: string }>>([]);
+  const [results, setResults] = useState<Array<{ passId: string; name: string; city: string; mobile: string; admittedCount: number; status: string }>>([]);
+  const [recent, setRecent] = useState<Array<{ passId: string; name: string; at: string }>>([]);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -106,7 +105,6 @@ export default function ScannerPage() {
       }
       if (r.result === "valid") {
         feedback(true);
-        setAdmitN(r.pass.remaining);
         setOutcome({ kind: "valid", pass: r.pass });
       } else if (r.result === "already_admitted") {
         feedback(false);
@@ -124,7 +122,7 @@ export default function ScannerPage() {
     const r = await fetch("/api/scan/admit", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ passId: pass.passId, count: admitN, gate, deviceId: deviceId(), requestId: crypto.randomUUID() }),
+      body: JSON.stringify({ passId: pass.passId, gate, deviceId: deviceId(), requestId: crypto.randomUUID() }),
     })
       .then((x) => x.json())
       .catch(() => null);
@@ -135,8 +133,8 @@ export default function ScannerPage() {
       return setOutcome(r.pass ? { kind: "already_admitted", pass: r.pass } : { kind: "error", message: r.error });
     }
     feedback(true);
-    setOutcome({ kind: "admitted", pass: r.pass, count: admitN });
-    setRecent((x) => [{ passId: pass.passId, name: pass.name, count: admitN, at: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) }, ...x].slice(0, 12));
+    setOutcome({ kind: "admitted", pass: r.pass });
+    setRecent((x) => [{ passId: pass.passId, name: pass.name, at: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) }, ...x].slice(0, 12));
     loadStats();
   }
 
@@ -261,8 +259,8 @@ export default function ScannerPage() {
                         {r.passId} · {r.mobile} {r.city && `· ${r.city}`}
                       </span>
                     </span>
-                    <span className={`shrink-0 rounded-lg px-2 py-1 text-xs font-semibold ${r.status !== "active" ? "bg-sindoor" : r.admittedCount >= r.members ? "bg-[#9A6A12] text-white" : "bg-teal-600"}`}>
-                      {r.status !== "active" ? "Cancelled" : `${r.admittedCount}/${r.members}`}
+                    <span className={`shrink-0 rounded-lg px-2 py-1 text-xs font-semibold ${r.status !== "active" ? "bg-sindoor" : r.admittedCount > 0 ? "bg-[#9A6A12] text-white" : "bg-teal-600"}`}>
+                      {r.status !== "active" ? "Cancelled" : r.admittedCount > 0 ? "Entered" : "Not entered"}
                     </span>
                   </button>
                 </li>
@@ -279,7 +277,7 @@ export default function ScannerPage() {
               {recent.map((r, i) => (
                 <li key={i} className="flex justify-between px-3 py-2">
                   <span className="truncate">{r.name} · {r.passId}</span>
-                  <span className="shrink-0 text-teal-100/70">+{r.count} · {r.at}</span>
+                  <span className="shrink-0 text-teal-100/70">{r.at}</span>
                 </li>
               ))}
             </ul>
@@ -297,7 +295,7 @@ export default function ScannerPage() {
             <div className={`${color} px-5 py-4 text-white`}>
               <p className="font-display text-2xl font-semibold">
                 {outcome.kind === "valid" && "Valid pass"}
-                {outcome.kind === "admitted" && `Admitted ${outcome.count}`}
+                {outcome.kind === "admitted" && "Entry allowed"}
                 {outcome.kind === "already_admitted" && "Already entered"}
                 {outcome.kind === "cancelled" && "Pass cancelled"}
                 {outcome.kind === "error" && "Not valid"}
@@ -320,17 +318,15 @@ export default function ScannerPage() {
                     </span>
                   )}
                 </div>
-                <p className="rounded-md bg-cream px-3 py-2 text-sm font-semibold">
-                  Members: {outcome.pass.members} · Entered: {outcome.pass.admittedCount} · Remaining: {outcome.pass.remaining}
-                </p>
+                {outcome.kind === "already_admitted" && outcome.pass.firstAdmittedAt && (
+                  <p className="rounded-md bg-gold-100 px-3 py-2 text-sm font-semibold text-gold-600">
+                    Entered at {new Date(outcome.pass.firstAdmittedAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
+                  </p>
+                )}
                 {outcome.kind === "valid" && (
-                  <div className="flex items-center gap-3">
-                    <button aria-label="Admit fewer" onClick={() => setAdmitN((n) => Math.max(1, n - 1))} className="h-14 w-14 rounded-md border text-2xl font-semibold">−</button>
-                    <button onClick={() => doAdmit(outcome.pass)} disabled={busy} className="h-14 flex-1 rounded-md btn-press bg-[#2F6B3F] text-lg font-semibold text-white disabled:opacity-60">
-                      {busy ? "Saving…" : `Admit ${admitN} ${admitN === 1 ? "person" : "people"}`}
-                    </button>
-                    <button aria-label="Admit more" onClick={() => setAdmitN((n) => Math.min(outcome.pass.remaining, n + 1))} className="h-14 w-14 rounded-md border text-2xl font-semibold">+</button>
-                  </div>
+                  <button onClick={() => doAdmit(outcome.pass)} disabled={busy} className="btn-press h-16 w-full rounded-md bg-[#2F6B3F] text-xl font-semibold text-white disabled:opacity-60">
+                    {busy ? "Saving…" : "Allow entry"}
+                  </button>
                 )}
               </div>
             )}

@@ -10,8 +10,8 @@ export async function POST(req: Request) {
   if (!session) return fail("Scanner login required.", 401);
   const body = await req.json().catch(() => ({}));
   const passId = cleanText(body.passId, 20).toUpperCase();
-  const count = Number(body.count);
-  if (!passId || !Number.isInteger(count) || count < 1 || count > 50) return fail("Invalid admit request.");
+  const count = 1; // one pass = one person
+  if (!passId) return fail("Invalid admit request.");
   const r = await admit(passId, count, {
     gate: cleanText(body.gate || session.label, 40),
     deviceId: cleanText(body.deviceId, 60),
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   });
   const pass = await passView(passId);
   if (!r.ok) {
-    const msg = r.result === "cancelled" ? "Pass is cancelled." : r.result === "not_found" ? "Pass not found." : `Cannot admit ${count}. Only ${r.remaining} remaining.`;
+    const msg = r.result === "cancelled" ? "Pass is cancelled." : r.result === "not_found" ? "Pass not found." : "Already entered.";
     return json({ ok: false, result: r.result, error: msg, pass });
   }
   return json({ ok: true, result: "admitted", pass });

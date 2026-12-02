@@ -113,7 +113,7 @@ interface Summary {
   zones: (ZoneView & { passes: number; people: number; inside: number })[];
   bySource: { _id: string; passes: number; people: number }[];
   byDay: { _id: string; passes: number; people: number }[];
-  recent: { passId: string; token: string; name: string; city: string; members: number; zoneId: string; source: string; status: string; admittedCount: number; createdAt: string }[];
+  recent: { passId: string; token: string; name: string; city: string; zoneId: string; source: string; status: string; admittedCount: number; createdAt: string }[];
 }
 
 function timeAgo(iso: string) {
@@ -178,8 +178,8 @@ function Dashboard({ go }: { go: (t: Tab, d?: Drill) => void }) {
   const zoneName = (id: string) => s.zones.find((z) => z.id === id)?.name || id;
 
   const kpis: { label: string; value: string; sub: string; pct?: number; onClick: () => void }[] = [
-    { label: "People registered", value: n(t.people), sub: `${fill}% of ${n(t.capacity)} seats`, pct: fill, onClick: () => go("registrations", { status: "active" }) },
-    { label: "Passes", value: n(t.passes), sub: `${n(t.last24Passes)} in last 24 hr · ${n(t.cancelled)} cancelled`, onClick: () => go("registrations") },
+    { label: "Registrations", value: n(t.passes), sub: `${fill}% of ${n(t.capacity)} seats`, pct: fill, onClick: () => go("registrations", { status: "active" }) },
+    { label: "Last 24 hours", value: n(t.last24Passes), sub: `new registrations · ${n(t.cancelled)} cancelled`, onClick: () => go("registrations") },
     {
       label: "Checked in",
       value: n(t.inside),
@@ -323,7 +323,7 @@ function Dashboard({ go }: { go: (t: Tab, d?: Drill) => void }) {
                 <div className="min-w-0">
                   <p className={`truncate font-medium ${r.status !== "active" ? "text-muted line-through" : "text-ink"}`}>{r.name}</p>
                   <p className="truncate text-xs text-muted">
-                    {r.passId} · {zoneName(r.zoneId)} · {r.members} {r.members === 1 ? "person" : "people"}
+                    {r.passId} · {zoneName(r.zoneId)}
                     {r.source !== "public" ? ` · ${r.source}` : ""}
                   </p>
                 </div>
@@ -346,7 +346,7 @@ function Dashboard({ go }: { go: (t: Tab, d?: Drill) => void }) {
                     <div className="flex items-baseline justify-between gap-3 text-sm">
                       <span className="truncate font-medium text-ink">{b._id === "public" ? "Public registration" : b._id}</span>
                       <span className="shrink-0 text-muted tabular-nums">
-                        {n(b.people)} people · {n(b.passes)} passes
+                        {n(b.passes)} registrations
                       </span>
                     </div>
                     <div className="mt-1.5">
@@ -363,7 +363,7 @@ function Dashboard({ go }: { go: (t: Tab, d?: Drill) => void }) {
           <section className={card}>
             <div className="flex items-baseline justify-between gap-3">
               <h2 className="font-display text-xl font-semibold text-teal-900">Daily registrations</h2>
-              <span className="text-right text-sm text-muted">{n(t.last24People)} people in 24 hr</span>
+              <span className="text-right text-sm text-muted">{n(t.last24Passes)} in last 24 hr</span>
             </div>
             <div className="mt-4 flex h-32 items-end gap-1 border-b border-line">
               {s.byDay.map((d) => (
@@ -393,7 +393,6 @@ interface Row {
   name: string;
   mobile: string;
   city: string;
-  members: number;
   zoneId: string;
   source: string;
   status: string;
@@ -425,7 +424,7 @@ function Registrations({ initial }: { initial: Drill }) {
 
   async function toggle(r: Row) {
     const next = r.status === "active" ? "cancelled" : "active";
-    if (next === "cancelled" && !confirm(`Cancel pass ${r.passId} for ${r.name}? Their ${r.members} seat(s) will be released and the QR will stop working.`)) return;
+    if (next === "cancelled" && !confirm(`Cancel pass ${r.passId} for ${r.name}? The seat will be released and the QR will stop working.`)) return;
     const res = await api(`/api/admin/registrations/${r.passId}`, { method: "PATCH", body: JSON.stringify({ status: next }) });
     if (!res.ok) alert(res.error);
     load();
@@ -490,8 +489,7 @@ function Registrations({ initial }: { initial: Drill }) {
                   <span className="h-2.5 w-2.5 rounded-sm" style={{ background: z?.color }} />
                   {z?.name || r.zoneId}
                 </span>
-                <span>{r.members} people</span>
-                <span>{r.admittedCount > 0 ? `In ${r.admittedCount}/${r.members}` : "Not checked in"}</span>
+                <span>{r.admittedCount > 0 ? "Checked in" : "Not checked in"}</span>
                 {r.source !== "public" && <span>{r.source}</span>}
               </div>
               <div className="mt-3 flex items-center justify-between border-t border-line pt-3 text-xs text-muted">
@@ -511,7 +509,7 @@ function Registrations({ initial }: { initial: Drill }) {
         <table className="w-full min-w-[860px] text-sm">
           <thead className="border-b border-line text-left text-xs text-muted">
             <tr>
-              {["Pass", "Name", "Mobile", "City", "People", "Zone", "Source", "Checked in", "Registered", ""].map((h) => (
+              {["Pass", "Name", "Mobile", "City", "Zone", "Source", "Checked in", "Registered", ""].map((h) => (
                 <th key={h} className="px-4 py-3 font-medium">
                   {h}
                 </th>
@@ -532,7 +530,6 @@ function Registrations({ initial }: { initial: Drill }) {
                   <td className={`px-4 py-3 font-medium ${off ? "line-through" : "text-ink"}`}>{r.name}</td>
                   <td className="px-4 py-3 tabular-nums">{r.mobile}</td>
                   <td className="px-4 py-3">{r.city}</td>
-                  <td className="px-4 py-3 text-center tabular-nums">{r.members}</td>
                   <td className="px-4 py-3">
                     <span className="flex items-center gap-1.5">
                       <span className="h-2.5 w-2.5 rounded-sm" style={{ background: z?.color }} />
@@ -540,7 +537,7 @@ function Registrations({ initial }: { initial: Drill }) {
                     </span>
                   </td>
                   <td className="px-4 py-3 text-xs">{r.source}</td>
-                  <td className="px-4 py-3 tabular-nums">{r.admittedCount > 0 ? <span className="font-medium text-teal-800">{r.admittedCount}/{r.members}</span> : "—"}</td>
+                  <td className="px-4 py-3 tabular-nums">{r.admittedCount > 0 ? <span className="font-medium text-teal-800">Yes</span> : "—"}</td>
                   <td className="px-4 py-3 text-xs">{when(r.createdAt)}</td>
                   <td className="px-4 py-3 text-right">
                     <button onClick={() => toggle(r)} className={`rounded-md px-2.5 py-1 text-xs font-medium ${off ? "text-teal-800 hover:bg-teal-50" : "text-sindoor hover:bg-sindoor/10"}`}>
@@ -552,7 +549,7 @@ function Registrations({ initial }: { initial: Drill }) {
             })}
             {data && data.rows.length === 0 && (
               <tr>
-                <td colSpan={10} className="px-4 py-10 text-center text-muted">
+                <td colSpan={9} className="px-4 py-10 text-center text-muted">
                   No registrations match.
                 </td>
               </tr>
@@ -648,7 +645,7 @@ function Links() {
           </select>
         </label>
         <label className="text-sm font-semibold text-teal-950">
-          Seat quota
+          Pass quota
           <input inputMode="numeric" value={form.maxSeats} onChange={(e) => setForm({ ...form, maxSeats: e.target.value.replace(/\D/g, "") })} placeholder="0 = no limit" className={`${inputCls} mt-1 w-full`} />
         </label>
         <label className="text-sm font-semibold text-teal-950">
@@ -812,7 +809,7 @@ function Gates() {
           {d.byGate.map((g) => (
             <li key={g._id || "-"} className="flex justify-between py-2">
               <span className="font-semibold">{g._id || "(no gate name)"}</span>
-              <span>{n(g.people)} people · {n(g.scans)} scans</span>
+              <span>{n(g.people)} entries</span>
             </li>
           ))}
           {d.byGate.length === 0 && <li className="py-3 text-muted">No admissions yet</li>}

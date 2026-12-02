@@ -17,5 +17,5 @@ export const EVENT = {
   speakerRoleGu: "લાઇફ કોચ અને પ્રેરણાદાયી વક્તા · BAPS સ્વામિનારાયણ સંસ્થા",
   causeGu: "સંસ્કૃતિધામ માવતર ભવન, ૫૦૦ વૃદ્ધ માવતરોનો આશરો",
   taglineGu: "વડીલોના સ્નેહ, સત્કાર અને સન્માનનું ધામ - સંસ્કૃતિધામ",
-  maxMembers: Number(process.env.NEXT_PUBLIC_MAX_MEMBERS || 5),
+  organisedByGu: "Vedant Group, યુવા સંસ્કૃતિ ચેરીટેબલ ટ્રસ્ટ અને સંસ્કૃતિધામ દ્વારા આયોજિત",
 } as const;

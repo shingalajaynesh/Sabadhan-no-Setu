@@ -55,7 +55,7 @@ export function Footer() {
         <div className="mt-10 grid gap-8 border-t border-line pt-8 text-[15px] text-muted md:grid-cols-[2fr_1fr_1fr]">
           <div>
             <p className="font-display text-2xl font-semibold text-teal-900">{EVENT.nameGu}</p>
-            <p className="mt-2 max-w-sm">યુવા સંસ્કૃતિ ચેરીટેબલ ટ્રસ્ટ અને સંસ્કૃતિધામ દ્વારા આયોજિત</p>
+            <p className="mt-2 max-w-sm">{EVENT.organisedByGu}</p>
           </div>
           <div>
             <p className="font-medium text-ink">ગુરુવાર, ૧૭ ડિસેમ્બર ૨૦૨૬</p>

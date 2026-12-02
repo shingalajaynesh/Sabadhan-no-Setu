@@ -30,7 +30,7 @@ export async function GET() {
     ]),
     FreeLink.countDocuments({ status: "ACTIVE" }),
     Registration.countDocuments({ status: "cancelled" }),
-    Registration.find({}, { passId: 1, name: 1, city: 1, members: 1, zoneId: 1, source: 1, status: 1, admittedCount: 1, token: 1, createdAt: 1 }).sort({ createdAt: -1 }).limit(8).lean(),
+    Registration.find({}, { passId: 1, name: 1, city: 1, zoneId: 1, source: 1, status: 1, admittedCount: 1, token: 1, createdAt: 1 }).sort({ createdAt: -1 }).limit(8).lean(),
     Registration.aggregate([{ $match: { status: "active", createdAt: { $gte: since24h } } }, { $group: { _id: null, people: { $sum: "$members" }, passes: { $sum: 1 } } }]),
   ]);
   const zoneStats = zones.map((z) => {
@@ -47,6 +47,6 @@ export async function GET() {
     zones: zoneStats,
     bySource,
     byDay,
-    recent: recent.map((r) => ({ passId: r.passId, token: r.token, name: r.name, city: r.city, members: r.members, zoneId: r.zoneId, source: r.source, status: r.status, admittedCount: r.admittedCount, createdAt: r.createdAt })),
+    recent: recent.map((r) => ({ passId: r.passId, token: r.token, name: r.name, city: r.city, zoneId: r.zoneId, source: r.source, status: r.status, admittedCount: r.admittedCount, createdAt: r.createdAt })),
   });
 }
