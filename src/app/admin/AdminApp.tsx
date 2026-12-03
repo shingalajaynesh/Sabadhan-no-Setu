@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { LogoStrip } from "@/components/Brand";
 import { LoginCard } from "@/components/LoginCard";
 import { StadiumMap } from "@/components/StadiumMap";
 import type { ZoneView } from "@/lib/zones";
+import type { AdminSummary } from "@/lib/server/summary";
 
 type Tab = "dashboard" | "registrations" | "links" | "zones" | "gates";
 type Drill = { zone?: string; checkin?: string; status?: string };
@@ -14,6 +15,31 @@ async function api<T = Record<string, unknown>>(url: string, init?: RequestInit)
   if (!r) return { ok: false, error: "Network error" } as T & { ok: boolean; error?: string };
   return r.json().catch(() => ({ ok: false, error: `HTTP ${r.status}` }));
 }
+
+/**
+ * Last answer for every admin URL, kept for the whole visit. A tab that was seen before opens
+ * instantly with these numbers and refreshes quietly behind them.
+ */
+const cache = new Map<string, unknown>();
+async function cachedApi<T>(url: string): Promise<T & { ok: boolean; error?: string }> {
+  const r = await api<T>(url);
+  if (r.ok) cache.set(url, r);
+  return r;
+}
+const fromCache = <T,>(url: string) => cache.get(url) as (T & { ok: boolean }) | undefined;
+/** Runs fn every `ms` while the page is on screen, and once more when the person comes back to it. */
+function useWhileVisible(fn: () => void, ms: number) {
+  useEffect(() => {
+    const t = setInterval(() => document.visibilityState === "visible" && fn(), ms);
+    const back = () => document.visibilityState === "visible" && fn();
+    document.addEventListener("visibilitychange", back);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", back);
+    };
+  }, [fn, ms]);
+}
+const REG_DEFAULT = `/api/admin/registrations?${new URLSearchParams({ q: "", zone: "", status: "", checkin: "", page: "1" })}`;
 
 const n = (x: number) => x.toLocaleString("en-IN");
 const card = "rounded-[10px] border border-line bg-white p-5";
@@ -31,8 +57,8 @@ const TABS: { id: Tab; label: string; short: string; sub: string }[] = [
   { id: "gates", label: "Gate log", short: "Gates", sub: "Every scan at every gate, newest first." },
 ];
 
-export default function AdminPage() {
-  const [authed, setAuthed] = useState<boolean | null>(null);
+export function AdminApp({ initialAuthed, initialSummary }: { initialAuthed: boolean; initialSummary: AdminSummary | null }) {
+  const [authed, setAuthed] = useState<boolean | null>(initialAuthed);
   const [tab, setTab] = useState<Tab>("dashboard");
   const [drill, setDrill] = useState<Drill>({});
 
@@ -40,10 +66,6 @@ export default function AdminPage() {
     const r = await api<{ session: { role: string } | null }>("/api/auth/me");
     setAuthed(r.session?.role === "admin");
   }, []);
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch: state is only set after the awaited response
-    check();
-  }, [check]);
 
   if (authed === null) return <div className="min-h-dvh bg-white" />;
   if (!authed) return <LoginCard role="admin" onDone={check} />;
@@ -55,6 +77,7 @@ export default function AdminPage() {
   };
   const logout = async () => {
     await api("/api/auth/logout", { method: "POST" });
+    cache.clear();
     setAuthed(false);
   };
   const cur = TABS.find((t) => t.id === tab)!;
@@ -106,7 +129,7 @@ export default function AdminPage() {
           <h1 className="font-display text-[26px] font-bold leading-tight text-teal-900 sm:text-[30px]">{cur.label}</h1>
           <p className="mt-1 text-[15px] text-muted">{cur.sub}</p>
         </div>
-        {tab === "dashboard" && <Dashboard go={go} />}
+        {tab === "dashboard" && <Dashboard go={go} initial={initialSummary} />}
         {tab === "registrations" && <Registrations key={JSON.stringify(drill)} initial={drill} />}
         {tab === "links" && <Links />}
         {tab === "zones" && <Zones />}
@@ -121,21 +144,15 @@ export default function AdminPage() {
 }
 
 /* ---------------- Overview ---------------- */
-interface Summary {
-  totals: { passes: number; people: number; inside: number; capacity: number; activeLinks: number; cancelled: number; last24People: number; last24Passes: number };
-  zones: (ZoneView & { passes: number; people: number; inside: number })[];
-  bySource: { _id: string; passes: number; people: number }[];
-  byDay: { _id: string; passes: number; people: number }[];
-  recent: { passId: string; token: string; name: string; city: string; zoneId: string; source: string; status: string; admittedCount: number; createdAt: string }[];
-}
+type Summary = AdminSummary;
 
-function timeAgo(iso: string) {
-  const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+function timeAgo(iso: string, now: number) {
+  const m = Math.max(0, Math.round((now - new Date(iso).getTime()) / 60000));
   if (m < 1) return "just now";
   if (m < 60) return `${m} min ago`;
   const h = Math.round(m / 60);
   if (h < 24) return `${h} hr ago`;
-  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
 }
 
 function Bar({ parts, label, tall = false }: { parts: { pct: number; color: string; opacity?: number }[]; label: string; tall?: boolean }) {
@@ -148,24 +165,30 @@ function Bar({ parts, label, tall = false }: { parts: { pct: number; color: stri
   );
 }
 
-function Dashboard({ go }: { go: (t: Tab, d?: Drill) => void }) {
-  const [s, setS] = useState<Summary | null>(null);
+const SUMMARY = "/api/admin/summary";
+
+function Dashboard({ go, initial }: { go: (t: Tab, d?: Drill) => void; initial: Summary | null }) {
+  // Numbers the server put in the page, or the last ones seen this visit: no empty screen.
+  const [s, setS] = useState<Summary | null>(() => fromCache<Summary>(SUMMARY) ?? initial);
   const [err, setErr] = useState("");
-  const [updated, setUpdated] = useState<Date | null>(null);
   const load = useCallback(async () => {
-    const r = await api<Summary>("/api/admin/summary");
+    const r = await cachedApi<Summary>(SUMMARY);
     if (r.ok) {
       setS(r);
-      setUpdated(new Date());
       setErr("");
     } else setErr(r.error || "Failed to load");
   }, []);
+  const hadData = useRef(s !== null);
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch: state is only set after the awaited response
-    load();
-    const t = setInterval(load, 20000);
-    return () => clearInterval(t);
-  }, [load]);
+    if (initial && !cache.has(SUMMARY)) cache.set(SUMMARY, { ok: true, ...initial });
+    if (!hadData.current) load();
+    // Warm the other tabs in the background so they open straight away.
+    const warm = setTimeout(() => {
+      for (const u of ["/api/admin/zones", "/api/admin/links", REG_DEFAULT, "/api/admin/scans"]) if (!cache.has(u)) cachedApi(u);
+    }, 600);
+    return () => clearTimeout(warm);
+  }, [load, initial]);
+  useWhileVisible(load, 20000);
 
   if (err && !s) return <p className="rounded-md border border-sindoor/30 bg-white p-4 text-sindoor">{err}</p>;
   if (!s)
@@ -179,7 +202,7 @@ function Dashboard({ go }: { go: (t: Tab, d?: Drill) => void }) {
   const t = s.totals;
   const fill = t.capacity ? Math.round((t.people / t.capacity) * 100) : 0;
   // "now" = time of the last successful refresh, so render stays pure
-  const daysLeft = Math.max(0, Math.ceil((EVENT_START - (updated?.getTime() ?? EVENT_START)) / 86400000));
+  const daysLeft = Math.max(0, Math.ceil((EVENT_START - s.at) / 86400000));
   const status =
     fill >= 100
       ? { text: "Housefull", cls: "bg-sindoor/10 text-sindoor" }
@@ -207,11 +230,9 @@ function Dashboard({ go }: { go: (t: Tab, d?: Drill) => void }) {
         <div className="p-5 sm:p-7">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className={`rounded px-2 py-0.5 text-sm font-medium ${status.cls}`}>{status.text}</span>
-            {updated && (
-              <span className="text-sm text-muted tabular-nums">
-                Updated {updated.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
-              </span>
-            )}
+            <span className="text-sm text-muted tabular-nums">
+              Updated {new Date(s.at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Asia/Kolkata" })}
+            </span>
           </div>
           <button onClick={() => go("registrations", { status: "active" })} className="mt-5 block text-left">
             <span className="block font-display text-[52px] font-bold leading-none text-ink tabular-nums sm:text-[64px]">{n(t.people)}</span>
@@ -339,7 +360,7 @@ function Dashboard({ go }: { go: (t: Tab, d?: Drill) => void }) {
                     {r.source !== "public" ? `, ${r.source}` : ""}
                   </p>
                 </div>
-                <span className="shrink-0 text-sm text-muted">{timeAgo(r.createdAt)}</span>
+                <span className="shrink-0 text-sm text-muted">{timeAgo(r.createdAt, s.at)}</span>
               </li>
             ))}
             {s.recent.length === 0 && <li className="py-8 text-center text-muted">No registrations yet</li>}
@@ -415,26 +436,30 @@ interface Row {
 }
 
 function Registrations({ initial }: { initial: Drill }) {
-  const [zones, setZones] = useState<ZoneView[]>([]);
+  const [zones, setZones] = useState<ZoneView[]>(() => fromCache<{ zones: ZoneView[] }>("/api/admin/zones")?.zones ?? []);
   const [q, setQ] = useState("");
   const [zone, setZone] = useState(initial.zone || "");
   const [status, setStatus] = useState(initial.status || "");
   const [checkin, setCheckin] = useState(initial.checkin || "");
   const [page, setPage] = useState(1);
-  const [data, setData] = useState<{ rows: Row[]; total: number; pages: number } | null>(null);
+  const url = `/api/admin/registrations?${new URLSearchParams({ q, zone, status, checkin, page: String(page) })}`;
+  type Page = { rows: Row[]; total: number; pages: number };
+  const [data, setData] = useState<Page | null>(() => fromCache<Page>(url) ?? null);
 
   useEffect(() => {
-    api<{ zones: ZoneView[] }>("/api/admin/zones").then((r) => r.ok && setZones(r.zones));
+    cachedApi<{ zones: ZoneView[] }>("/api/admin/zones").then((r) => r.ok && setZones(r.zones));
   }, []);
   const load = useCallback(async () => {
-    const p = new URLSearchParams({ q, zone, status, checkin, page: String(page) });
-    const r = await api<{ rows: Row[]; total: number; pages: number }>(`/api/admin/registrations?${p}`);
+    const hit = fromCache<Page>(url);
+    if (hit) setData(hit);
+    const r = await cachedApi<Page>(url);
     if (r.ok) setData(r);
-  }, [q, zone, status, checkin, page]);
+  }, [url]);
   useEffect(() => {
-    const t = setTimeout(load, 250);
+    // Wait for typing to pause before searching; filters and paging load straight away.
+    const t = setTimeout(load, q ? 250 : 0);
     return () => clearTimeout(t);
-  }, [load]);
+  }, [load, q]);
 
   async function toggle(r: Row) {
     const next = r.status === "active" ? "cancelled" : "active";
@@ -602,21 +627,21 @@ interface LinkRow {
 }
 
 function Links() {
-  const [zones, setZones] = useState<ZoneView[]>([]);
-  const [links, setLinks] = useState<LinkRow[] | null>(null);
-  const [form, setForm] = useState({ label: "", zoneId: "", maxSeats: "", notes: "" });
+  const [zones, setZones] = useState<ZoneView[]>(() => fromCache<{ zones: ZoneView[] }>("/api/admin/zones")?.zones ?? []);
+  const [links, setLinks] = useState<LinkRow[] | null>(() => fromCache<{ links: LinkRow[] }>("/api/admin/links")?.links ?? null);
+  const [form, setForm] = useState(() => ({ label: "", zoneId: fromCache<{ zones: ZoneView[] }>("/api/admin/zones")?.zones[0]?.id ?? "", maxSeats: "", notes: "" }));
   const [msg, setMsg] = useState("");
   const [copied, setCopied] = useState("");
   const origin = typeof window !== "undefined" ? window.location.origin : "";
 
   const load = useCallback(async () => {
-    const r = await api<{ links: LinkRow[] }>("/api/admin/links");
+    const r = await cachedApi<{ links: LinkRow[] }>("/api/admin/links");
     if (r.ok) setLinks(r.links);
   }, []);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch: state is only set after the awaited response
     load();
-    api<{ zones: ZoneView[] }>("/api/admin/zones").then((r) => {
+    cachedApi<{ zones: ZoneView[] }>("/api/admin/zones").then((r) => {
       if (r.ok) {
         setZones(r.zones);
         setForm((f) => ({ ...f, zoneId: f.zoneId || r.zones[0]?.id || "" }));
@@ -785,11 +810,11 @@ function Links() {
 
 /* ---------------- Zones ---------------- */
 function Zones() {
-  const [zones, setZones] = useState<ZoneView[] | null>(null);
+  const [zones, setZones] = useState<ZoneView[] | null>(() => fromCache<{ zones: ZoneView[] }>("/api/admin/zones")?.zones ?? null);
   const [saving, setSaving] = useState("");
   const [msg, setMsg] = useState("");
   useEffect(() => {
-    api<{ zones: ZoneView[] }>("/api/admin/zones").then((r) => r.ok && setZones(r.zones));
+    cachedApi<{ zones: ZoneView[] }>("/api/admin/zones").then((r) => r.ok && setZones(r.zones));
   }, []);
   if (!zones) return <p className="text-muted">Loading…</p>;
   const set = (id: string, patch: Partial<ZoneView>) => setZones(zones.map((z) => (z.id === id ? { ...z, ...patch } : z)));
@@ -800,6 +825,7 @@ function Zones() {
     setSaving("");
     if (r.ok) {
       setZones(r.zones);
+      cache.set("/api/admin/zones", r);
       setMsg(`${z.name} saved.`);
     } else setMsg(r.error || "Failed");
   }
@@ -856,17 +882,17 @@ function Zones() {
 
 /* ---------------- Gate log ---------------- */
 function Gates() {
-  const [d, setD] = useState<{ byGate: { _id: string; people: number; scans: number }[]; logs: { passId: string; result: string; count: number; gate: string; note: string; at: string }[] } | null>(null);
+  type Scans = { byGate: { _id: string; people: number; scans: number }[]; logs: { passId: string; result: string; count: number; gate: string; note: string; at: string }[] };
+  const [d, setD] = useState<Scans | null>(() => fromCache<Scans>("/api/admin/scans") ?? null);
   const load = useCallback(async () => {
-    const r = await api<NonNullable<typeof d>>("/api/admin/scans");
+    const r = await cachedApi<Scans>("/api/admin/scans");
     if (r.ok) setD(r);
   }, []);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch: state is only set after the awaited response
     load();
-    const t = setInterval(load, 10000);
-    return () => clearInterval(t);
   }, [load]);
+  useWhileVisible(load, 10000);
   if (!d) return <p className="text-muted">Loading…</p>;
   const badge: Record<string, string> = {
     admitted: "bg-teal-50 text-teal-800",
