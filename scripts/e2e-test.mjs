@@ -22,11 +22,16 @@ const ok = (c, m) => {
   console.log((c ? "PASS " : "FAIL ") + m);
 };
 const rnd = () => "9" + String(Math.floor(Math.random() * 1e9)).padStart(9, "0");
-const booked = async (id) => (await call("/api/zones")).data.zones.find((z) => z.id === id).booked;
+// Seat counts are admin-only: the public zone API hides them. "adm" is a separate admin session just for these reads.
+const booked = async (id) => (await call("/api/admin/zones", {}, "adm")).data.zones.find((z) => z.id === id).booked;
 
 // --- zones: all four public
 let r = await call("/api/zones");
 ok(r.data.zones.length === 4 && r.data.zones.every((z) => z.publicOpen), "all 4 zones are public");
+ok(r.data.zones.every((z) => z.booked === 0 && z.capacity <= 1), "public zone API shows no seat counts");
+r = await call("/api/admin/zones");
+ok(r.status === 401, "admin zone API requires login");
+await call("/api/auth/login", { method: "POST", body: { role: "admin", secret: process.env.ADMIN_PASSWORD } }, "adm");
 
 // --- public registration: one person per pass
 const m1 = rnd();
@@ -146,7 +151,10 @@ r = await call(`/api/admin/registrations/${guestPass}`, { method: "PATCH", body:
 ok(r.data.ok, "admin cancels " + guestPass);
 ok(beforeA - (await booked("zone-a")) === 1, "zone seat released");
 r = await call(`/api/links/${code}`);
-ok(r.data.link?.status === "ACTIVE" && r.data.link.seatsLeft === 1, "link quota released too");
+ok(r.data.link?.status === "ACTIVE" && !("seatsLeft" in r.data.link), "public link API shows no seat count");
+r = await call("/api/admin/links", {}, "admin");
+const lk = r.data.links?.find((l) => l.code === code);
+ok(lk && lk.maxSeats - lk.usedSeats === 1, "link quota released too");
 r = await call("/api/scan/verify", { method: "POST", body: { passId: guestPass } }, "scan");
 ok(r.data.result === "cancelled", "cancelled pass shows CANCELLED at the gate");
 

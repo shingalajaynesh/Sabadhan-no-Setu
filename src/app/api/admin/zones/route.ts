@@ -6,6 +6,11 @@ import { listZones } from "@/lib/server/service";
 
 export const dynamic = "force-dynamic";
 
+export async function GET() {
+  if (!(await requireRole("admin"))) return fail("Admin login required.", 401);
+  return json({ ok: true, zones: await listZones() });
+}
+
 export async function PUT(req: Request) {
   if (!(await requireRole("admin"))) return fail("Admin login required.", 401);
   await connectDb();

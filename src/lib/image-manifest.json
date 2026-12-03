@@ -1,0 +1,156 @@
+{
+  "/brand/avadh-elevators.png": {
+    "slug": "brand-avadh-elevators",
+    "widths": [
+      160,
+      205
+    ]
+  },
+  "/brand/mavtar-bhavan.jpg": {
+    "slug": "brand-mavtar-bhavan",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      812
+    ]
+  },
+  "/brand/sanskrutidham-logo.png": {
+    "slug": "brand-sanskrutidham-logo",
+    "widths": [
+      160,
+      320,
+      415
+    ]
+  },
+  "/brand/title-lockup-white.png": {
+    "slug": "brand-title-lockup-white",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      660
+    ]
+  },
+  "/brand/vadil-vandana-32.jpg": {
+    "slug": "brand-vadil-vandana-32",
+    "widths": [
+      160,
+      320,
+      464
+    ]
+  },
+  "/brand/vedant-group.png": {
+    "slug": "brand-vedant-group",
+    "widths": [
+      160,
+      320,
+      480,
+      621
+    ]
+  },
+  "/brand/yuva-sanskruti-trust.png": {
+    "slug": "brand-yuva-sanskruti-trust",
+    "widths": [
+      160,
+      320,
+      480,
+      554
+    ]
+  },
+  "/photos/swamiji/chigwell-audience.webp": {
+    "slug": "photos-swamiji-chigwell-audience",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      828,
+      1080,
+      1199
+    ]
+  },
+  "/photos/swamiji/chigwell-seminar.webp": {
+    "slug": "photos-swamiji-chigwell-seminar",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      828,
+      1080,
+      1199
+    ]
+  },
+  "/photos/swamiji/chigwell-thakorji.webp": {
+    "slug": "photos-swamiji-chigwell-thakorji",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      828,
+      1080,
+      1199
+    ]
+  },
+  "/photos/swamiji/hero-leicester.webp": {
+    "slug": "photos-swamiji-hero-leicester",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      828,
+      1080,
+      1199
+    ]
+  },
+  "/photos/swamiji/leicester-gesture.webp": {
+    "slug": "photos-swamiji-leicester-gesture",
+    "widths": [
+      160,
+      320,
+      480,
+      639
+    ]
+  },
+  "/photos/swamiji/leicester-pointing.webp": {
+    "slug": "photos-swamiji-leicester-pointing",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      828,
+      1080,
+      1198
+    ]
+  },
+  "/photos/swamiji/london-audience.webp": {
+    "slug": "photos-swamiji-london-audience",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      828,
+      1080,
+      1198
+    ]
+  },
+  "/photos/swamiji/london-mandir.webp": {
+    "slug": "photos-swamiji-london-mandir",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      828,
+      1080,
+      1198
+    ]
+  }
+}

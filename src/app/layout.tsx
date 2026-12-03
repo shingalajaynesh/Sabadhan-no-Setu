@@ -5,7 +5,8 @@ import "./globals.css";
 
 // Noto Serif Gujarati: a print-style Gujarati serif for headings, like a newspaper or a printed invitation.
 // Anek Gujarati (Ek Type): the Gujarati of modern signage, for text and UI.
-const heading = Noto_Serif_Gujarati({ subsets: ["gujarati", "latin"], weight: ["500", "600", "700"], variable: "--font-heading" });
+// Headings use one weight (700) so only one small file per script downloads.
+const heading = Noto_Serif_Gujarati({ subsets: ["gujarati", "latin"], weight: "700", variable: "--font-heading" });
 const body = Anek_Gujarati({ subsets: ["gujarati", "latin"], variable: "--font-body" });
 
 export const metadata: Metadata = {

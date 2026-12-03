@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "keys": "node scripts/gen-keys.mjs",
+    "images": "node scripts/build-images.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

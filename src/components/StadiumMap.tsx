@@ -63,8 +63,9 @@ export function StadiumMap({
   onSelect,
   linkZoneId,
   readOnly = false,
-  showSeats = true,
+  showSeats = false,
   adminView = false,
+  bare = false,
 }: {
   zones: ZoneView[];
   selectedId?: string | null;
@@ -73,6 +74,7 @@ export function StadiumMap({
   readOnly?: boolean;
   showSeats?: boolean;
   adminView?: boolean; // organisers see every zone in its colour, regardless of public/invite access
+  bare?: boolean; // just the drawing: no card, no header, no legend (the page shows its own zone list)
 }) {
   const lockOf = (z: ZoneView): ZoneLock => (adminView ? (seatsLeft(z) > 0 ? "ok" : "full") : zoneLock(z, linkZoneId));
   const [hover, setHover] = useState<string | null>(null);
@@ -86,8 +88,8 @@ export function StadiumMap({
   };
 
   return (
-    <div className={readOnly ? "" : "rounded-lg border border-line bg-white p-4 sm:p-6"}>
-      {!readOnly && (
+    <div className={readOnly || bare ? "" : "rounded-lg border border-line bg-white p-4 sm:p-6"}>
+      {!readOnly && !bare && (
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="font-display text-xl font-semibold text-teal-900">Stadium Map</h3>
@@ -109,7 +111,7 @@ export function StadiumMap({
       </div>
       )}
 
-      <div className={`mx-auto w-full max-w-[520px] ${readOnly ? "" : "mt-4"}`}>
+      <div className={`mx-auto w-full max-w-[520px] ${readOnly || bare ? "" : "mt-4"}`}>
         <svg viewBox="0 10 710 700" className="block h-auto w-full select-none" role="group" aria-label="Indoor Stadium seating map">
           <defs>
             <clipPath id="sm-clip">
@@ -183,7 +185,7 @@ export function StadiumMap({
         </svg>
       </div>
 
-      {readOnly ? (
+      {bare ? null : readOnly ? (
         // Read-only: a plain one-line legend, no cards.
         <ul className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[15px]">
           {zones.map((z) => (

@@ -1,8 +1,10 @@
 import { notFound } from "next/navigation";
 import { Footer, LogoStrip, TopBar } from "@/components/Brand";
+import { EventStrip } from "@/components/EventStrip";
 import { RegistrationForm } from "@/components/RegistrationForm";
 import { EVENT } from "@/lib/event";
 import { listZones, resolveLink } from "@/lib/server/service";
+import { publicZones } from "@/lib/zones";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: `આમંત્રણ · ${EVENT.nameGu}`, robots: { index: false } };
@@ -12,27 +14,24 @@ export default async function InvitePage({ params }: PageProps<"/r/[code]">) {
   const { code } = await params;
   const link = await resolveLink(code, true);
   if (!link) notFound();
-  const zones = await listZones();
+  const zones = publicZones(await listZones());
   const info = {
     code: link.code,
     label: link.label,
     zoneId: link.zoneId,
     status: link.status,
-    seatsLeft: link.maxSeats ? Math.max(0, link.maxSeats - link.usedSeats) : null,
   };
   return (
     <>
       <TopBar />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-        <LogoStrip size={34} className="mb-8" />
-        <p className="text-[15px] font-medium text-gold-600">વિશેષ આમંત્રણ</p>
-        <h1 className="mt-1 font-display text-3xl font-semibold text-teal-900 sm:text-4xl">{EVENT.nameGu}</h1>
-        <p className="mt-2 text-muted">
-          ગુરુવાર, ૧૭ ડીસેમ્બર ૨૦૨૬, {EVENT.timeGu}
-          <br />
-          {EVENT.venueGu}
-        </p>
-        <div className="mt-8">
+      <main>
+        <div className="border-b border-line bg-white">
+          <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6">
+            <LogoStrip size={36} />
+          </div>
+        </div>
+        <EventStrip title="વિશેષ આમંત્રણ" note={`${info.label} માટે. પ્રવેશ નિઃશુલ્ક છે.`} />
+        <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 md:pt-14 lg:pb-16">
           <RegistrationForm zones={zones} link={info} />
         </div>
       </main>

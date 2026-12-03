@@ -27,3 +27,11 @@ export const DEFAULT_ZONES: Omit<ZoneView, "booked">[] = [
 export function seatsLeft(z: Pick<ZoneView, "capacity" | "booked">) {
   return Math.max(0, z.capacity - z.booked);
 }
+
+/**
+ * What the public may see of a zone: no seat counts. Capacity becomes 1 (has room) or 0 (Housefull),
+ * so the form can still block a full zone, but the real numbers never leave the server.
+ */
+export function publicZones(zones: ZoneView[]): ZoneView[] {
+  return zones.map((z) => ({ ...z, capacity: seatsLeft(z) > 0 ? 1 : 0, booked: 0 }));
+}

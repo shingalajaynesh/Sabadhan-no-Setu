@@ -5,15 +5,27 @@ import { StadiumMap } from "@/components/StadiumMap";
 import { VideoFacade } from "@/components/VideoFacade";
 import { EVENT, ORGANISERS, SWAMIJI } from "@/lib/event";
 import { listZones } from "@/lib/server/service";
+import { DEFAULT_ZONES, publicZones, type ZoneView } from "@/lib/zones";
 
-export const dynamic = "force-dynamic";
+// Served from Vercel's cache and refreshed at most once a minute: visitors never wait for the server or the database.
+// The home page only shows zone names and gates; live seat counts are on /register.
+export const revalidate = 60;
+
+async function zonesForHome(): Promise<ZoneView[]> {
+  try {
+    return publicZones(await listZones());
+  } catch {
+    // Database unreachable (e.g. at build time without MONGODB_URI): show the default layout; the next refresh fixes it.
+    return publicZones(DEFAULT_ZONES.map((z) => ({ ...z, booked: 0 })));
+  }
+}
 
 const PIN = "M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z";
 const { sanskrutidham, yuva, vedant, avadh } = ORGANISERS;
 const P = "/photos/swamiji";
 
 export default async function Home() {
-  const zones = await listZones();
+  const zones = await zonesForHome();
   return (
     <>
       <TopBar />
@@ -137,7 +149,7 @@ export default async function Home() {
             <div>
               <h2 className="font-display text-2xl font-bold text-teal-900 lg:sr-only">બેઠક વ્યવસ્થા</h2>
               <div className="mt-6 lg:mt-0">
-                <StadiumMap zones={zones} readOnly showSeats={false} />
+                <StadiumMap zones={zones} readOnly />
               </div>
             </div>
           </div>
@@ -183,7 +195,7 @@ export default async function Home() {
                   <p className="text-sm text-muted">{yuva.regNo}</p>
                 </div>
               </div>
-              <p className="mt-7 max-w-xl font-display text-xl leading-relaxed text-ink">&ldquo;{yuva.aimGu}&rdquo;</p>
+              <p className="mt-7 max-w-xl font-display text-xl font-bold leading-relaxed text-ink">&ldquo;{yuva.aimGu}&rdquo;</p>
               <p className="mt-6 max-w-xl text-[18px] leading-8">૨૦૧૬ થી ટ્રસ્ટ વડીલ વંદના યાત્રા, ગૌ-સેવા અને મેડિકલ કેમ્પ જેવાં કામ કરે છે.</p>
               <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
                 <a href={yuva.url} target="_blank" rel="noopener noreferrer" className="font-medium text-teal-800 underline underline-offset-4">
