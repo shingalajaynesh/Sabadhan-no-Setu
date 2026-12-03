@@ -23,7 +23,7 @@ export function LoginCard({ role, onDone }: { role: "admin" | "scanner"; onDone:
 
   const input = "mt-2 block w-full rounded-md border border-line px-3.5 py-3 outline-none focus:border-teal-800 focus:ring-1 focus:ring-teal-800";
   return (
-    <div className="page-in flex min-h-dvh items-center justify-center bg-cream px-4">
+    <div className="flex min-h-dvh items-center justify-center bg-cream px-4">
       <form onSubmit={submit} className="w-full max-w-sm space-y-5 rounded-lg border border-line bg-white p-6 sm:p-8">
         <LogoStrip size={30} className="gap-x-4! border-b border-line pb-5" />
         <div>

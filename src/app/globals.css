@@ -33,7 +33,6 @@
 html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
-  scroll-behavior: smooth;
   scroll-padding-top: 72px;
 }
 
@@ -88,35 +87,29 @@ textarea {
   transform: scale(0.98);
 }
 
-@keyframes page-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-.page-in {
-  animation: page-in 220ms ease both;
-}
-
-/* Hero entrance: the one crafted motion moment on the site (<= 1.2s, runs once). */
+/* Hero entrance: the one crafted motion moment on the site. The title wipes in while the photo settles, 700ms, once. */
 @keyframes hero-wipe {
   from { clip-path: inset(0 100% 0 0); }
   to { clip-path: inset(0 0 0 0); }
 }
-@keyframes hero-rise {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes hero-portrait {
-  from { opacity: 0; transform: translateY(18px) scale(0.985); }
+@keyframes hero-photo {
+  from { opacity: 0; transform: scale(1.04); }
   to { opacity: 1; transform: none; }
 }
 .hero-wipe {
-  animation: hero-wipe 900ms var(--ease-out) 100ms both;
+  animation: hero-wipe 700ms var(--ease-out) both;
 }
-.hero-rise {
-  animation: hero-rise 420ms var(--ease-out) var(--d, 0ms) both;
+.hero-photo {
+  animation: hero-photo 700ms var(--ease-out) both;
 }
-.hero-portrait {
-  animation: hero-portrait 800ms var(--ease-out) 150ms both;
+
+/* Pass ready: the card rises once. */
+@keyframes pass-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+.pass-in {
+  animation: pass-in 300ms var(--ease-out) both;
 }
 
 @keyframes sheet-up {
@@ -145,9 +138,6 @@ textarea {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   *,
   *::before,
   *::after {

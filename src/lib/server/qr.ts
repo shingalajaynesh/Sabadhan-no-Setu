@@ -54,6 +54,12 @@ function loadKeys() {
   return keys;
 }
 
+/** Raw 32-byte Ed25519 public key (base64) for offline verification on scanner phones. Safe to share. */
+export function publicKeyRawBase64(): string {
+  const der = loadKeys().pub.export({ type: "spki", format: "der" }) as Buffer;
+  return der.subarray(der.length - 32).toString("base64");
+}
+
 export interface QrPayload {
   v: 1;
   e: string; // event id

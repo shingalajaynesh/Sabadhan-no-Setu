@@ -52,7 +52,7 @@ export default function AdminPage() {
   };
   return (
     <div className="min-h-dvh bg-cream">
-      <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-line bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <Image src="/brand/yuva-sanskruti-trust.png" alt="" width={34} height={34} className="shrink-0" />
@@ -93,7 +93,7 @@ export default function AdminPage() {
           ))}
         </nav>
       </header>
-      <main key={tab} className="page-in mx-auto max-w-7xl px-4 py-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-6">
+      <main key={tab} className="mx-auto max-w-7xl px-4 py-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-6">
         {tab === "dashboard" && <Dashboard go={go} />}
         {tab === "registrations" && <Registrations initial={drill} />}
         {tab === "links" && <Links />}
@@ -800,6 +800,7 @@ function Gates() {
     invalid: "bg-sindoor/10 text-sindoor",
     cancelled: "bg-sindoor/10 text-sindoor",
     not_found: "bg-sindoor/10 text-sindoor",
+    offline_duplicate: "bg-sindoor/10 text-sindoor",
   };
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_2fr]">

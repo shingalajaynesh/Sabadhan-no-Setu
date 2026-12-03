@@ -86,7 +86,8 @@ export function StadiumMap({
   };
 
   return (
-    <div className="rounded-lg border border-line bg-white p-4 sm:p-6">
+    <div className={readOnly ? "" : "rounded-lg border border-line bg-white p-4 sm:p-6"}>
+      {!readOnly && (
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="font-display text-xl font-semibold text-teal-900">Stadium Map</h3>
@@ -106,8 +107,9 @@ export function StadiumMap({
           </div>
         )}
       </div>
+      )}
 
-      <div className="mx-auto mt-4 w-full max-w-[520px]">
+      <div className={`mx-auto w-full max-w-[520px] ${readOnly ? "" : "mt-4"}`}>
         <svg viewBox="0 10 710 700" className="block h-auto w-full select-none" role="group" aria-label="Indoor Stadium seating map">
           <defs>
             <clipPath id="sm-clip">
@@ -126,9 +128,10 @@ export function StadiumMap({
                 fill: disabled ? "#D5D8D6" : z.color,
                 stroke: selected ? "#1C2B2E" : "#ffffff",
                 strokeWidth: selected ? 3 : 2,
-                opacity: selected || hovered ? 1 : 0.92,
+                // When a zone is chosen, the others step back so the choice reads at a glance.
+                opacity: selected || hovered ? 1 : selectedId ? 0.4 : 0.92,
                 cursor: readOnly ? "default" : disabled ? "not-allowed" : "pointer",
-                transition: "opacity .15s, stroke-width .15s",
+                transition: "opacity 180ms cubic-bezier(0.22, 0.8, 0.24, 1)",
               };
               return (
                 <g
@@ -180,6 +183,18 @@ export function StadiumMap({
         </svg>
       </div>
 
+      {readOnly ? (
+        // Read-only: a plain one-line legend, no cards.
+        <ul className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[15px]">
+          {zones.map((z) => (
+            <li key={z.id} className="flex items-center gap-2">
+              <span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: z.color }} />
+              <span className="font-medium text-ink">{z.nameGu || z.name}</span>
+              {z.gate && <span className="text-muted">{z.gate}</span>}
+            </li>
+          ))}
+        </ul>
+      ) : (
       <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {zones.map((z) => {
           const lock = lockOf(z);
@@ -206,6 +221,7 @@ export function StadiumMap({
           );
         })}
       </ul>
+      )}
     </div>
   );
 }

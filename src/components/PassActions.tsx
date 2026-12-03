@@ -45,7 +45,7 @@ async function renderPassPng(qr: string, d: PassData): Promise<Blob> {
   ctx.textAlign = "center";
   ctx.fillStyle = "#FFFFFF";
   ctx.font = `500 38px ${body}`;
-  ctx.fillText("ગુરુવાર, ૧૭ ડિસેમ્બર ૨૦૨૬", W / 2, 420);
+  ctx.fillText("ગુરુવાર, ૧૭ ડીસેમ્બર ૨૦૨૬", W / 2, 420);
   ctx.fillStyle = "rgba(255,255,255,0.75)";
   ctx.font = `400 30px ${body}`;
   ctx.fillText(`${EVENT.timeGu} · ${EVENT.venueGu}`, W / 2, 470);

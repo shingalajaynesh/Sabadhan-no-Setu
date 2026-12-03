@@ -99,15 +99,44 @@ r = await call("/api/scan/verify", { method: "POST", body: { qr: `${h}.${forged}
 ok(r.data.result === "invalid", "tampered QR rejected: " + r.data.error);
 r = await call("/api/scan/verify", { method: "POST", body: { qr: "hello" } }, "scan");
 ok(r.data.result === "invalid", "random QR rejected");
+// one request per scan: verify + admit
 const reqId = "req-" + Date.now();
-r = await call("/api/scan/admit", { method: "POST", body: { passId: pid, count: 5, requestId: reqId } }, "scan");
-ok(r.data.ok && r.data.pass.admittedCount === 1, "Allow entry admits exactly 1 (count ignored)");
-r = await call("/api/scan/admit", { method: "POST", body: { passId: pid, requestId: reqId } }, "scan");
-ok(r.data.ok && r.data.pass.admittedCount === 1, "retrying the same request is idempotent");
-r = await call("/api/scan/admit", { method: "POST", body: { passId: pid, requestId: reqId + "b" } }, "scan");
-ok(!r.data.ok && r.data.result === "already_admitted", "second entry blocked: " + r.data.error);
+r = await call("/api/scan/entry", { method: "POST", body: { qr: qrText, requestId: reqId, deviceId: "dev-1", gate: "Gate C" } }, "scan");
+ok(r.data.ok && r.data.result === "admitted" && r.data.pass?.name === "Ramesh Patel", "scan = entry allowed in one request");
+r = await call("/api/scan/entry", { method: "POST", body: { qr: qrText, requestId: reqId, deviceId: "dev-1" } }, "scan");
+ok(r.data.result === "admitted", "network retry of the same scan is still 'admitted' (idempotent)");
+r = await call("/api/scan/entry", { method: "POST", body: { qr: qrText, requestId: reqId + "b", deviceId: "dev-2" } }, "scan");
+ok(r.data.result === "already_admitted" && r.data.pass?.admittedAt && r.data.pass?.admitGate === "Gate C", "second scan: ALREADY ENTERED with time and gate");
 r = await call("/api/scan/verify", { method: "POST", body: { qr: qrText } }, "scan");
-ok(r.data.result === "already_admitted" && r.data.pass.firstAdmittedAt, "re-scan shows ALREADY ENTERED with time");
+ok(r.data.result === "already_admitted", "verify also shows already entered");
+r = await call("/api/scan/entry", { method: "POST", body: { qr: `${h}.${forged}.${sig}`, requestId: "x1" } }, "scan");
+ok(r.data.result === "invalid", "entry rejects tampered QR");
+
+// race: the same QR scanned on 10 phones at the same instant -> exactly one entry
+const m2 = rnd();
+r = await call("/api/register", { method: "POST", body: { name: "Race Gate", mobile: m2, zoneId: "zone-d" } });
+const raceTok = r.data.token;
+const racePage = await call(`/pass/${raceTok}`);
+const rp = PNG.sync.read(Buffer.from(String(racePage.data).match(/src="data:image\/png;base64,([^"]+)"/)[1], "base64"));
+const raceQr = jsQR(new Uint8ClampedArray(rp.data), rp.width, rp.height).data;
+const raceRes = await Promise.all(Array.from({ length: 10 }, (_, i) => call("/api/scan/entry", { method: "POST", body: { qr: raceQr, requestId: `race-${i}`, deviceId: `dev-${i}` } }, "scan")));
+ok(raceRes.filter((x) => x.data.result === "admitted").length === 1 && raceRes.filter((x) => x.data.result === "already_admitted").length === 9, "same QR on 10 phones at once: exactly 1 admitted, 9 already entered");
+
+// offline mode: pack + sync
+r = await call("/api/scan/offline-pack", {}, "scan");
+ok(r.data.ok && Buffer.from(r.data.publicKey, "base64").length === 32 && Array.isArray(r.data.cancelled), "offline pack has 32-byte public key and cancelled list");
+const m3 = rnd();
+r = await call("/api/register", { method: "POST", body: { name: "Offline Person", mobile: m3, zoneId: "zone-c" } });
+const offTok = r.data.token;
+const offPage = await call(`/pass/${offTok}`);
+const op = PNG.sync.read(Buffer.from(String(offPage.data).match(/src="data:image\/png;base64,([^"]+)"/)[1], "base64"));
+const offQr = jsQR(new Uint8ClampedArray(op.data), op.width, op.height).data;
+r = await call("/api/scan/sync", { method: "POST", body: { deviceId: "dev-off-1", gate: "Gate D", items: [{ qr: offQr, requestId: "off-1", at: new Date().toISOString() }] } }, "scan");
+ok(r.data.results?.[0]?.result === "admitted", "offline entry synced and admitted");
+r = await call("/api/scan/sync", { method: "POST", body: { deviceId: "dev-off-1", items: [{ qr: offQr, requestId: "off-1" }] } }, "scan");
+ok(r.data.results?.[0]?.result === "admitted", "re-uploading the same offline entry is safe");
+r = await call("/api/scan/sync", { method: "POST", body: { deviceId: "dev-off-2", items: [{ qr: offQr, requestId: "off-2" }] } }, "scan");
+ok(r.data.results?.[0]?.result === "offline_duplicate", "same pass let in offline at another gate is flagged offline_duplicate");
 r = await call(`/api/scan/search?q=${m1.slice(-4)}`, {}, "scan");
 ok(r.data.results?.some((x) => x.passId === pid), "manual search by mobile digits");
 

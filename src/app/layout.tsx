@@ -1,19 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Mukta_Vaani, Rasa } from "next/font/google";
+import { Anek_Gujarati, Noto_Serif_Gujarati } from "next/font/google";
 import { EVENT } from "@/lib/event";
 import "./globals.css";
 
-// Rasa (Rosetta Type): Gujarati + Latin serif for headings. Mukta Vaani (Ek Type): Gujarati + Latin sans for text.
-const heading = Rasa({ subsets: ["gujarati", "latin"], weight: ["500", "600", "700"], variable: "--font-heading" });
-const body = Mukta_Vaani({ subsets: ["gujarati", "latin"], weight: ["400", "500", "600", "700"], variable: "--font-body" });
+// Noto Serif Gujarati: a print-style Gujarati serif for headings, like a newspaper or a printed invitation.
+// Anek Gujarati (Ek Type): the Gujarati of modern signage, for text and UI.
+const heading = Noto_Serif_Gujarati({ subsets: ["gujarati", "latin"], weight: ["500", "600", "700"], variable: "--font-heading" });
+const body = Anek_Gujarati({ subsets: ["gujarati", "latin"], variable: "--font-body" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
-  title: `${EVENT.nameGu} · ${EVENT.nameEn} | Free Registration`,
+  title: `${EVENT.nameGu} · ૧૭ ડીસેમ્બર, ઇન્ડોર સ્ટેડિયમ સુરત`,
   description: `${EVENT.nameEn} with ${EVENT.speakerEn}. ${EVENT.dateEn}, ${EVENT.timeEn}, ${EVENT.venueEn}. Free entry, registration required.`,
   openGraph: {
-    title: `${EVENT.nameGu} · ${EVENT.dateEn}`,
-    description: `${EVENT.speakerEn} · ${EVENT.venueEn} · Free registration`,
+    title: `${EVENT.nameGu} · ૧૭ ડીસેમ્બર, ઇન્ડોર સ્ટેડિયમ સુરત`,
+    description: `${EVENT.speakerEn}. ${EVENT.timeEn}, ${EVENT.venueEn}. Free entry, registration required.`,
     images: ["/brand/poster.jpg"],
   },
   icons: { icon: "/brand/yuva-sanskruti-trust.png" },

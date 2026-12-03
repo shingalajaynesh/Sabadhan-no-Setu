@@ -13,6 +13,7 @@ export interface RegistrationDoc {
   passId: string; token: string; name: string; mobile: string; city: string; members: number; zoneId: string;
   source: string; utm: string; status: "active" | "cancelled"; admittedCount: number;
   firstAdmittedAt?: Date; lastAdmittedAt?: Date; createdAt: Date; updatedAt: Date;
+  admitRequestId?: string; admitGate?: string; admitDeviceId?: string; admitOffline?: boolean;
 }
 export interface FreeLinkDoc {
   code: string; label: string; zoneId: string; maxSeats: number; usedSeats: number; registrations: number;
@@ -55,6 +56,11 @@ const RegistrationSchema = new Schema(
     admittedCount: { type: Number, default: 0, min: 0 },
     firstAdmittedAt: { type: Date },
     lastAdmittedAt: { type: Date },
+    // Who let this person in: lets a retried request from the same device be recognised as the same entry.
+    admitRequestId: { type: String },
+    admitGate: { type: String },
+    admitDeviceId: { type: String },
+    admitOffline: { type: Boolean },
   },
   { collection: "registrations", timestamps: true }
 );

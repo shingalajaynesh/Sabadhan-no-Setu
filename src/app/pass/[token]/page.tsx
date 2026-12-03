@@ -30,7 +30,7 @@ export default async function PassPage({ params, searchParams }: PageProps<"/pas
   return (
     <>
       <TopBar />
-      <main className="page-in px-4 py-6 sm:py-8">
+      <main className="px-4 py-6 sm:py-8">
         <div className="mx-auto max-w-md">
           {isNew && !cancelled && (
             <div role="status" className="no-print mb-5 border-l-2 border-teal-800 bg-white px-4 py-3">
@@ -39,10 +39,10 @@ export default async function PassPage({ params, searchParams }: PageProps<"/pas
             </div>
           )}
 
-          <article id="pass" className="overflow-hidden rounded-lg border border-line bg-white shadow-sm">
+          <article id="pass" className={`overflow-hidden rounded-lg border border-line bg-white shadow-sm ${isNew ? "pass-in" : ""}`}>
             <header className="bg-teal-900 px-6 pb-6 pt-6 text-center text-white">
               <Image src="/brand/title-lockup-white.png" alt={EVENT.nameGu} width={660} height={335} className="mx-auto h-auto w-56" priority />
-              <p className="mt-4 font-medium">ગુરુવાર, ૧૭ ડિસેમ્બર ૨૦૨૬</p>
+              <p className="mt-4 font-medium">ગુરુવાર, ૧૭ ડીસેમ્બર ૨૦૨૬</p>
               <p className="text-sm text-teal-100/80">
                 {EVENT.timeGu} · {EVENT.venueGu}
               </p>

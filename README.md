@@ -46,15 +46,24 @@ The app refuses to start in production if the database, session secret or QR key
 
 ## Event day (gate)
 
-- Each volunteer opens `/scanner` on their phone, enters their gate name + PIN and allows the camera.
-- Scan → **Valid pass** → tap **Allow entry**. Each pass is for one person.
-- Amber **ALREADY ENTERED** = the QR was already used. Red = fake, tampered, cancelled or unknown pass.
-- No QR? Use **Search** (pass ID, mobile digits or name).
-- Admin → **Gate log** shows live admissions per gate.
+See **[SCANNER.md](../SCANNER.md)** for the full readiness notes, the Redis decision (not needed) and the network/hosting checklist.
+
+- Each volunteer opens `/scanner`, enters their gate name + PIN and allows the camera. Wait for the green **Online** dot (this also downloads the offline pack).
+- Scan → green **Entry allowed** closes by itself after ~1 s, ready for the next person. No tap needed.
+- Amber **Already entered** shows the time and gate of the first entry. Red = fake, edited, cancelled or unknown pass. Both need a tap.
+- If the network drops, the scanner switches to **Offline mode**: it checks the QR signature on the phone, queues the entry and uploads it automatically later.
+- No QR? Use **Search** (pass ID, mobile digits or name) → **Allow entry**.
+- Admin → **Gate Log** shows live entries per gate, plus any `offline_duplicate` conflicts.
+
+Load test (temporary test passes, deleted afterwards; never on the live database):
+
+```powershell
+$env:SCANNER_PIN="..."; $env:BASE_URL="http://localhost:3000"; node scripts/load-test.mjs 8000 20
+```
 
 ## How the important parts work
 
 - **Capacity and link quotas** are reserved with atomic MongoDB conditional updates, so the last seat can't be taken twice (tested with 10 parallel requests on a 5-seat link).
 - **Cancelling** a pass releases its seats back to the zone and to the free link, and the QR shows CANCELLED at the gate.
 - **QR** = `SNS1.<payload>.<Ed25519 signature>`. Only the server holds the private key, and edited QRs fail verification.
-- **Admission** uses a per-tap request ID, so a network retry can never admit the same people twice.
+- **Admission** is one atomic database update per scan, with a request ID per scan, so a network retry or two phones scanning the same QR can never let a pass in twice.

@@ -6,7 +6,7 @@ import { EVENT } from "@/lib/event";
 export const LOGOS = [
   { src: "/brand/yuva-sanskruti-trust.png", alt: "યુવા સંસ્કૃતિ ચેરીટેબલ ટ્રસ્ટ, સુરત", w: 554, h: 554, ratio: 1 },
   { src: "/brand/sanskrutidham-logo.png", alt: "સંસ્કૃતિધામ", w: 415, h: 195, ratio: 415 / 195 },
-  { src: "/brand/vedant-group.png", alt: "Vedant Group", w: 330, h: 230, ratio: 330 / 230 },
+  { src: "/brand/vedant-group.png", alt: "Vedant Group", w: 621, h: 402, ratio: 621 / 402 },
   { src: "/brand/avadh-elevators.png", alt: "Avadh Elevators", w: 205, h: 115, ratio: 205 / 115 },
 ] as const;
 
@@ -18,7 +18,7 @@ export function LogoStrip({ size = 44, className = "" }: { size?: number; classN
         const h = l.ratio === 1 ? size : Math.round(size * (l.ratio > 2 ? 0.82 : 0.9));
         return (
           <li key={l.src} className="shrink-0">
-            <Image src={l.src} alt={l.alt} width={l.w} height={l.h} style={{ height: h, width: "auto" }} className="mix-blend-multiply" />
+            <Image src={l.src} alt={l.alt} width={l.w} height={l.h} sizes="140px" style={{ height: h, width: "auto" }} className="mix-blend-multiply" />
           </li>
         );
       })}
@@ -28,11 +28,11 @@ export function LogoStrip({ size = 44, className = "" }: { size?: number; classN
 
 export function TopBar() {
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur-md">
+    <header className="no-print sticky top-0 z-30 border-b border-line bg-white">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:h-16 sm:px-6">
-        <Link href="/" className="flex min-w-0 items-center gap-2.5">
-          <Image src="/brand/yuva-sanskruti-trust.png" alt="" width={32} height={32} className="shrink-0" />
-          <span className="truncate font-display text-lg font-semibold text-teal-900 sm:text-xl">{EVENT.nameGu}</span>
+        {/* Name only: the four logos sit in their own row right below, so no logo repeats here. */}
+        <Link href="/" className="min-w-0 truncate font-display text-lg font-bold text-teal-900 sm:text-xl">
+          {EVENT.nameGu}
         </Link>
         <nav className="flex shrink-0 items-center gap-1 text-[15px] font-medium">
           <Link href="/track" className="rounded-md px-3 py-2 text-muted transition-colors hover:text-teal-900">
@@ -58,7 +58,7 @@ export function Footer() {
             <p className="mt-2 max-w-sm">{EVENT.organisedByGu}</p>
           </div>
           <div>
-            <p className="font-medium text-ink">ગુરુવાર, ૧૭ ડિસેમ્બર ૨૦૨૬</p>
+            <p className="font-medium text-ink">ગુરુવાર, ૧૭ ડીસેમ્બર ૨૦૨૬</p>
             <p>{EVENT.timeGu}</p>
             <a href={EVENT.mapsUrl} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:text-teal-900 hover:underline">
               {EVENT.venueGu}

@@ -28,7 +28,7 @@ export default function TrackPage() {
   return (
     <>
       <TopBar />
-      <main className="page-in px-4 py-10 sm:py-12">
+      <main className="px-4 py-10 sm:py-12">
         <LogoStrip size={34} className="mx-auto mb-8 max-w-md" />
         <form onSubmit={go} className="mx-auto max-w-md space-y-5 rounded-lg border border-line bg-white p-6 sm:p-8">
           <div>

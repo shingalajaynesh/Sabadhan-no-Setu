@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import { EVENT } from "../event";
 import type { ZoneView } from "../zones";
 import { connectDb } from "./db";
-import { FreeLink, Registration, ScanLog, Zone, nextSeq } from "./models";
+import { FreeLink, Registration, Zone, nextSeq } from "./models";
 import { cleanText, normalizeMobile } from "./http";
 
 export async function listZones(): Promise<ZoneView[]> {
@@ -169,33 +169,4 @@ export async function setRegistrationStatus(passId: string, status: "active" | "
   reg.status = status;
   await reg.save();
   return { ok: true as const };
-}
-
-export async function admit(passId: string, count: number, meta: { gate: string; deviceId: string; requestId: string }) {
-  await connectDb();
-  // The log row doubles as an idempotency lock: a retried request from the same device can't admit twice.
-  let log;
-  try {
-    log = await ScanLog.create({ passId, result: "pending", count, gate: meta.gate, deviceId: meta.deviceId, requestId: meta.requestId || undefined });
-  } catch (err: unknown) {
-    if ((err as { code?: number })?.code === 11000) {
-      const reg = await Registration.findOne({ passId }).lean();
-      return { ok: true as const, replay: true, admittedCount: reg?.admittedCount ?? 0, members: reg?.members ?? 0 };
-    }
-    throw err;
-  }
-  const now = new Date();
-  const updated = await Registration.findOneAndUpdate(
-    { passId, status: "active", $expr: { $lte: [{ $add: ["$admittedCount", count] }, "$members"] } },
-    { $inc: { admittedCount: count }, $set: { lastAdmittedAt: now }, $min: { firstAdmittedAt: now } },
-    { returnDocument: "after" }
-  ).lean();
-  if (!updated) {
-    const reg = await Registration.findOne({ passId }).lean();
-    const result = !reg ? "not_found" : reg.status !== "active" ? "cancelled" : "already_admitted";
-    await ScanLog.updateOne({ _id: log._id }, { $set: { result, count: 0, note: `requested ${count}` } });
-    return { ok: false as const, result, remaining: reg ? reg.members - reg.admittedCount : 0 };
-  }
-  await ScanLog.updateOne({ _id: log._id }, { $set: { result: "admitted" } });
-  return { ok: true as const, admittedCount: updated.admittedCount, members: updated.members };
 }

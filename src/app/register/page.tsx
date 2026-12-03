@@ -13,11 +13,11 @@ export default async function RegisterPage({ searchParams }: PageProps<"/registe
   return (
     <>
       <TopBar />
-      <main className="page-in mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         <LogoStrip size={34} className="mb-8" />
         <h1 className="font-display text-3xl font-semibold text-teal-900 sm:text-4xl">Registration</h1>
         <p className="mt-2 text-muted">
-          ગુરુવાર, ૧૭ ડિસેમ્બર ૨૦૨૬, {EVENT.timeGu}
+          ગુરુવાર, ૧૭ ડીસેમ્બર ૨૦૨૬, {EVENT.timeGu}
           <br />
           {EVENT.venueGu}
         </p>
